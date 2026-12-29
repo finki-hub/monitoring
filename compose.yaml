@@ -9,6 +9,11 @@ services:
       - --storage.path=/var/lib/alloy/data
       - --disable-reporting
       - /etc/alloy/config.alloy
+    healthcheck:
+      interval: 30s
+      start_period: 60s
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/12345 && printf 'GET /-/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      timeout: 5s
     image: grafana/alloy:v1.23.0
     mem_limit: 512m
     network_mode: host
@@ -31,6 +36,11 @@ services:
       - -retentionPeriod=90d
       - -storage.minFreeDiskSpaceBytes=5GB
       - -memory.allowedPercent=60
+    healthcheck:
+      interval: 30s
+      start_period: 60s
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8428/health"]
+      timeout: 5s
     image: victoriametrics/victoria-metrics:v1.159.0
     mem_limit: 384m
     ports:
@@ -41,6 +51,11 @@ services:
 
   loki:
     command: -config.file=/etc/loki/config.yaml
+    healthcheck:
+      interval: 30s
+      start_period: 60s
+      test: ["CMD", "/usr/bin/loki", "-health"]
+      timeout: 5s
     image: grafana/loki:3.7.11
     mem_limit: 512m
     ports:
@@ -63,6 +78,11 @@ services:
       GF_SECURITY_COOKIE_SECURE: "true"
       GF_SERVER_ROOT_URL: ${GRAFANA_URL:-https://grafana.finki-hub.com}
       GF_USERS_ALLOW_SIGN_UP: "false"
+    healthcheck:
+      interval: 30s
+      start_period: 60s
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      timeout: 5s
     image: grafana/grafana:13.4.1
     mem_limit: 512m
     ports:
