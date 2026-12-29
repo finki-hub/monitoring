@@ -64,13 +64,13 @@
         "x": 0,
         "y": 0,
         "w": 24,
-        "h": 10
+        "h": 13
       },
       "fieldConfig": {
         "defaults": {
           "unit": "bytes",
           "custom": {
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "showPoints": "never",
             "spanNulls": 120000
           },
@@ -81,9 +81,10 @@
       "options": {
         "legend": {
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull",
+            "mean",
             "max"
           ],
           "sortBy": "Max",
@@ -94,6 +95,7 @@
           "sort": "desc"
         }
       },
+      "description": "The 8 containers with the highest peak.",
       "datasource": {
         "type": "prometheus",
         "uid": "metrics"
@@ -105,7 +107,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "max by (name) (container_memory_working_set_bytes{name=~\"$container\"})",
+          "expr": "topk_max(8, max by (name) (container_memory_working_set_bytes{name=~\"$container\"}))",
           "legendFormat": "{{name}}"
         }
       ]
@@ -116,15 +118,15 @@
       "title": "CPU",
       "gridPos": {
         "x": 0,
-        "y": 10,
+        "y": 13,
         "w": 24,
-        "h": 10
+        "h": 13
       },
       "fieldConfig": {
         "defaults": {
           "unit": "percent",
           "custom": {
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "showPoints": "never",
             "spanNulls": 120000
           },
@@ -135,9 +137,10 @@
       "options": {
         "legend": {
           "displayMode": "table",
-          "placement": "right",
+          "placement": "bottom",
           "calcs": [
             "lastNotNull",
+            "mean",
             "max"
           ],
           "sortBy": "Max",
@@ -148,7 +151,7 @@
           "sort": "desc"
         }
       },
-      "description": "100% is one core. The server has 4.",
+      "description": "The 8 containers with the highest peak. 100% is one core. The server has 4.",
       "datasource": {
         "type": "prometheus",
         "uid": "metrics"
@@ -160,7 +163,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "100 * sum by (name) (rate(container_cpu_usage_seconds_total{name=~\"$container\"}[5m]))",
+          "expr": "topk_max(8, 100 * sum by (name) (rate(container_cpu_usage_seconds_total{name=~\"$container\"}[5m])))",
           "legendFormat": "{{name}}"
         }
       ]
@@ -171,15 +174,15 @@
       "title": "Network received",
       "gridPos": {
         "x": 0,
-        "y": 20,
-        "w": 12,
-        "h": 8
+        "y": 26,
+        "w": 24,
+        "h": 13
       },
       "fieldConfig": {
         "defaults": {
           "unit": "Bps",
           "custom": {
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "showPoints": "never",
             "spanNulls": 120000
           },
@@ -189,14 +192,22 @@
       },
       "options": {
         "legend": {
-          "showLegend": false
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
           "sort": "desc"
         }
       },
-      "description": "Containers on the host's network (Caddy, Alloy, the shell) show the traffic of the whole server.",
+      "description": "The 8 containers with the highest peak. Containers on the host's network (Caddy, Alloy, the shell) are left out: they show the traffic of the whole server.",
       "datasource": {
         "type": "prometheus",
         "uid": "metrics"
@@ -208,7 +219,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "sum by (name) (rate(container_network_receive_bytes_total{name=~\"$container\"}[5m]))",
+          "expr": "topk_max(8, sum by (name) (rate(container_network_receive_bytes_total{name=~\"$container\", name!~\"caddy-.*|finki-hub-shell-.*|finki-hub-monitoring-alloy-.*\"}[5m])))",
           "legendFormat": "{{name}}"
         }
       ]
@@ -218,16 +229,16 @@
       "type": "timeseries",
       "title": "Network sent",
       "gridPos": {
-        "x": 12,
-        "y": 20,
-        "w": 12,
-        "h": 8
+        "x": 0,
+        "y": 39,
+        "w": 24,
+        "h": 13
       },
       "fieldConfig": {
         "defaults": {
           "unit": "Bps",
           "custom": {
-            "fillOpacity": 10,
+            "fillOpacity": 0,
             "showPoints": "never",
             "spanNulls": 120000
           },
@@ -237,14 +248,22 @@
       },
       "options": {
         "legend": {
-          "showLegend": false
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "mean",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
         },
         "tooltip": {
           "mode": "multi",
           "sort": "desc"
         }
       },
-      "description": "Containers on the host's network (Caddy, Alloy, the shell) show the traffic of the whole server.",
+      "description": "The 8 containers with the highest peak. Containers on the host's network (Caddy, Alloy, the shell) are left out: they show the traffic of the whole server.",
       "datasource": {
         "type": "prometheus",
         "uid": "metrics"
@@ -256,7 +275,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "sum by (name) (rate(container_network_transmit_bytes_total{name=~\"$container\"}[5m]))",
+          "expr": "topk_max(8, sum by (name) (rate(container_network_transmit_bytes_total{name=~\"$container\", name!~\"caddy-.*|finki-hub-shell-.*|finki-hub-monitoring-alloy-.*\"}[5m])))",
           "legendFormat": "{{name}}"
         }
       ]
