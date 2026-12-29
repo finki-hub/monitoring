@@ -6,3 +6,8 @@ providers:
     type: file
     options:
       path: /etc/grafana/dashboards
+  - name: public
+    orgId: 2
+    type: file
+    options:
+      path: /etc/grafana/dashboards-public

@@ -12,10 +12,25 @@ Metrics, logs and alerts for the server that runs FINKI Hub.
 ## Setup
 
 1. Copy `.env.example` to `.env` and fill it in.
-2. Run `docker compose up -d`.
-3. Point the reverse proxy for `grafana.finki-hub.com` to `127.0.0.1:3002`.
+2. Create the public organization, without which Grafana does not start:
+
+   ```sh
+   docker compose run -d --name grafana-setup -e GF_PATHS_PROVISIONING=/tmp grafana
+   sleep 30
+   docker exec grafana-setup sh -c 'curl -s -u "admin:$GF_SECURITY_ADMIN_PASSWORD" -H "Content-Type: application/json" -d "{\"name\":\"Public\"}" http://127.0.0.1:3000/api/orgs'
+   docker rm -f grafana-setup
+   ```
+
+3. Run `docker compose up -d`.
+4. Point the reverse proxy for `grafana.finki-hub.com` to `127.0.0.1:3002`.
 
 All ports listen on `127.0.0.1` only.
+
+## Access
+
+- `ADMIN_EMAIL` sees everything after logging in with Google. The `admin` user with a password works too.
+- Every other Google account only gets into the public organization, with the dashboards in `grafana/dashboards-public`. It has no logs, and `vmauth/config.yaml` lists the metrics it can query.
+- Never add the `Logs` or `Metrics` data source to the public organization: a viewer can send any query to a data source.
 
 ## Changes
 
