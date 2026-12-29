@@ -201,7 +201,7 @@ groups:
             model:
               refId: A
               expr: >-
-                count by (name) (last_over_time(container_start_time_seconds{name!~".*-(committee-sync|paper-refresh).*"}[1h])) unless count by (name) (container_start_time_seconds)
+                count by (name) (last_over_time(container_start_time_seconds{name=~".*-[0-9]+|watchtower", name!~".*-(committee-sync|paper-refresh).*"}[1h])) unless count by (name) (container_start_time_seconds)
               instant: true
               range: false
           - refId: B
