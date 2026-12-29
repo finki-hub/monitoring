@@ -264,7 +264,7 @@
             "type": "loki",
             "uid": "logs"
           },
-          "expr": "sum by (container) (count_over_time({container=~\"$container\", level=~\"error|warn\"} |~ `(?i)$search` [$__auto]))",
+          "expr": "sum by (container) (count_over_time({container=~\"$container\", level=~\"error|warn\"} != `[MONITOR] WARN` |~ `(?i)$search` [$__auto]))",
           "legendFormat": "{{container}}",
           "queryType": "range"
         }
