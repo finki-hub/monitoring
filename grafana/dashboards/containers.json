@@ -64,7 +64,7 @@
         "x": 0,
         "y": 0,
         "w": 24,
-        "h": 13
+        "h": 17
       },
       "fieldConfig": {
         "defaults": {
@@ -118,9 +118,9 @@
       "title": "CPU",
       "gridPos": {
         "x": 0,
-        "y": 13,
+        "y": 17,
         "w": 24,
-        "h": 13
+        "h": 17
       },
       "fieldConfig": {
         "defaults": {
@@ -174,9 +174,9 @@
       "title": "Network received",
       "gridPos": {
         "x": 0,
-        "y": 26,
+        "y": 34,
         "w": 24,
-        "h": 13
+        "h": 17
       },
       "fieldConfig": {
         "defaults": {
@@ -230,9 +230,9 @@
       "title": "Network sent",
       "gridPos": {
         "x": 0,
-        "y": 39,
+        "y": 51,
         "w": 24,
-        "h": 13
+        "h": 17
       },
       "fieldConfig": {
         "defaults": {
