@@ -218,6 +218,15 @@ loki.process "logs" {
 	stage.labels {
 		values = {"level" = ""}
 	}
+
+	// Bots that ask the login of the chat for files such as /api/auth/.env.
+	stage.match {
+		selector = "{container=\"finki-hub-chat-bot-web-1\"} |= \"[auth][error] UnknownAction\""
+
+		stage.static_labels {
+			values = {"level" = "info"}
+		}
+	}
 }
 
 loki.write "logs" {
