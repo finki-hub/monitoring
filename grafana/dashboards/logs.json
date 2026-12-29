@@ -12,6 +12,19 @@
     "from": "now-1h",
     "to": "now"
   },
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "finki-hub"
+      ],
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": true,
+      "title": "",
+      "targetBlank": false
+    }
+  ],
   "templating": {
     "list": [
       {
@@ -81,7 +94,7 @@
         "x": 0,
         "y": 0,
         "w": 12,
-        "h": 7
+        "h": 6
       },
       "fieldConfig": {
         "defaults": {
@@ -93,16 +106,99 @@
               "mode": "normal",
               "group": "A"
             }
-          }
+          },
+          "decimals": 0,
+          "min": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "error"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "warn"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "info"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "debug"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "unknown"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "gray"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
         "legend": {
           "displayMode": "list",
           "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
         }
       },
+      "interval": "1m",
       "datasource": {
         "type": "loki",
         "uid": "logs"
@@ -118,18 +214,17 @@
           "legendFormat": "{{level}}",
           "queryType": "range"
         }
-      ],
-      "interval": "1m"
+      ]
     },
     {
       "id": 2,
       "type": "timeseries",
-      "title": "Errors by container",
+      "title": "Errors and warnings by container",
       "gridPos": {
         "x": 12,
         "y": 0,
         "w": 12,
-        "h": 7
+        "h": 6
       },
       "fieldConfig": {
         "defaults": {
@@ -141,7 +236,9 @@
               "mode": "normal",
               "group": "A"
             }
-          }
+          },
+          "decimals": 0,
+          "min": 0
         },
         "overrides": []
       },
@@ -149,8 +246,13 @@
         "legend": {
           "displayMode": "list",
           "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
         }
       },
+      "interval": "1m",
       "datasource": {
         "type": "loki",
         "uid": "logs"
@@ -162,12 +264,11 @@
             "type": "loki",
             "uid": "logs"
           },
-          "expr": "sum by (container) (count_over_time({container=~\"$container\", level=\"error\"} [$__auto]))",
+          "expr": "sum by (container) (count_over_time({container=~\"$container\", level=~\"error|warn\"} |~ `(?i)$search` [$__auto]))",
           "legendFormat": "{{container}}",
           "queryType": "range"
         }
-      ],
-      "interval": "1m"
+      ]
     },
     {
       "id": 3,
@@ -175,9 +276,9 @@
       "title": "Log",
       "gridPos": {
         "x": 0,
-        "y": 7,
+        "y": 6,
         "w": 24,
-        "h": 17
+        "h": 20
       },
       "fieldConfig": {
         "defaults": {},
@@ -201,8 +302,9 @@
             "type": "loki",
             "uid": "logs"
           },
-          "expr": "{container=~\"$container\", level=~\"$level\"} |~ `(?i)$search`",
-          "queryType": "range"
+          "expr": "{container=~\"$container\", level=~\"$level\"} |~ `(?i)$search` | regexp `^\\{\"level\":[0-9]+,.*\"msg\":\"(?P<msg>.*)\"\\}$` | line_format `{{ if .msg }}{{ .msg }}{{ else }}{{ __line__ }}{{ end }}` | drop msg",
+          "queryType": "range",
+          "maxLines": 500
         }
       ]
     },
@@ -212,7 +314,7 @@
       "title": "Scheduled jobs",
       "gridPos": {
         "x": 0,
-        "y": 24,
+        "y": 26,
         "w": 24,
         "h": 9
       },
@@ -238,7 +340,7 @@
             "type": "loki",
             "uid": "logs"
           },
-          "expr": "{unit=~\".+\"}",
+          "expr": "{unit=~\".+\"} |~ `(?i)$search`",
           "queryType": "range"
         }
       ]

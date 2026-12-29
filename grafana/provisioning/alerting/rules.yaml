@@ -359,3 +359,115 @@ groups:
               expression: A
               conditions:
                 - evaluator: { type: gt, params: [20] }
+
+      - uid: chat-quota
+        title: Chat quota is running out
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $values.A.Value }}% of the free daily quota is used. It starts again at midnight UTC."
+        data:
+          - refId: A
+            datasourceUid: logs
+            relativeTimeRange: { from: 900, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                max(max_over_time({container="finki-hub-chat-bot-api-1"} |= `chat.free_quota` | regexp `percent=(?P<percent>[0-9]+)` | keep percent | unwrap percent [15m]) by ())
+              queryType: instant
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [79] }
+
+      - uid: scraper-failing
+        title: Scraper keeps failing
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: warning
+        annotations:
+          summary: "The scraper {{ $labels.scraper }} failed {{ $values.A.Value }} times in an hour."
+        data:
+          - refId: A
+            datasourceUid: logs
+            relativeTimeRange: { from: 3600, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                sum by (scraper) (count_over_time({container="finki-hub-services-scraper-scraper-1", level="error"} | json msg="msg" | line_format `{{.msg}}` | regexp `Error in \*\*(?P<scraper>[^*]+)\*\*` | scraper!="" [1h]))
+              queryType: instant
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [2] }
+
+      - uid: scraper-crash
+        title: Scraper hit an unexpected error
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: critical
+        annotations:
+          summary: "The scraper logged an error that it does not handle."
+        data:
+          - refId: A
+            datasourceUid: logs
+            relativeTimeRange: { from: 900, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                sum(count_over_time({container="finki-hub-services-scraper-scraper-1", level="error"} |~ `Unhandled Promise Rejection|Uncaught Exception` [15m]))
+              queryType: instant
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+      - uid: discord-bot-errors
+        title: Discord bot logged an error
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: warning
+        annotations:
+          summary: "The Discord bot logged {{ $values.A.Value }} errors in 15 minutes."
+        data:
+          - refId: A
+            datasourceUid: logs
+            relativeTimeRange: { from: 900, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                sum(count_over_time({container="finki-hub-discord-bot-bot-1", level="error"} [15m]))
+              queryType: instant
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }

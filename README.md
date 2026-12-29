@@ -19,7 +19,7 @@ All ports listen on `127.0.0.1` only.
 
 ## Changes
 
-- Dashboards: `grafana/dashboards`. Grafana loads changes by itself.
+- Dashboards: `grafana/dashboards`. Grafana loads changes by itself. `overview.json` is the home page.
 - Alerts: `grafana/provisioning/alerting`. Run `docker compose restart grafana` after a change.
 - Collection: `alloy/config.alloy`. Run `docker compose restart alloy` after a change.
 

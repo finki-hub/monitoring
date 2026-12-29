@@ -195,6 +195,11 @@ loki.process "logs" {
 		expression = "(?i)^.{0,60}?(?:^|[\\[\\]|=\":-]\\s?|\\t|\\s{2,})(?P<level>debug|info|warning|warn|error|critical|fatal)(?:[\\]:\"|\\s]|$)"
 	}
 
+	// The same further on, as in "logger=... t=... level=info".
+	stage.regex {
+		expression = "^.{0,160}?\\blevel=(?P<level>debug|info|warning|warn|error|critical|fatal)\\b"
+	}
+
 	// Pino: {"level":30,...
 	stage.regex {
 		expression = "^\\{\"level\":(?P<level>[1-6]0)\\b"
