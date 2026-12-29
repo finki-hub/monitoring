@@ -25,9 +25,11 @@ prometheus.exporter.unix "host" {
 }
 
 // Docker keeps its images in containerd, so cAdvisor needs both sockets.
+// Without "disk", which reads every file of every container.
 prometheus.exporter.cadvisor "containers" {
 	containerd_host        = "/run/containerd/containerd.sock"
 	docker_only            = true
+	enabled_metrics        = ["cpu", "memory", "network", "oom_event"]
 	housekeeping_interval  = "15s"
 	store_container_labels = false
 }
