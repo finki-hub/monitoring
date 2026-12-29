@@ -1,4 +1,21 @@
 {
+  "annotations": {
+    "list": [
+      {
+        "name": "Updates and restarts",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "metrics"
+        },
+        "enable": true,
+        "iconColor": "blue",
+        "expr": "1000 * max by (name) (container_start_time_seconds{name=~\"(finki-hub|directus|caddy).*-[0-9]+\", name!~\"finki-hub-monitoring.*|.*(committee-sync|paper-refresh).*\"})",
+        "step": "60s",
+        "titleFormat": "{{name}} started",
+        "useValueForTime": "on"
+      }
+    ]
+  },
   "uid": "containers",
   "title": "Containers",
   "tags": [
