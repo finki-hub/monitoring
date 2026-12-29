@@ -423,7 +423,7 @@
           },
           "min": 0,
           "max": 100,
-          "noValue": "–"
+          "noValue": "No data"
         },
         "overrides": []
       },
@@ -434,7 +434,7 @@
           ]
         }
       },
-      "description": "Share of the free daily quota used, as of the last question. The quota starts again at midnight UTC.",
+      "description": "Share of the free daily quota used, as of the last question in the past 24 hours. Without one there is no data. The quota starts again at midnight UTC.",
       "datasource": {
         "type": "loki",
         "uid": "logs"
