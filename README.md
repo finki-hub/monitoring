@@ -28,7 +28,7 @@ All ports listen on `127.0.0.1` only.
 
 ## Access
 
-- `ADMIN_EMAIL` sees everything after logging in with Google. The `admin` user with a password works too.
+- The accounts in `ADMIN_EMAILS` see everything after logging in with Google. The `admin` user with a password works too.
 - Every other Google account only gets into the public organization, with the dashboards in `grafana/dashboards-public`. It has no logs, and `vmauth/config.yaml` lists the metrics it can query.
 - Never add the `Logs` or `Metrics` data source to the public organization: a viewer can send any query to a data source.
 
