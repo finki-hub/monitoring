@@ -1,0 +1,361 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: Server
+    folder: FINKI Hub
+    interval: 1m
+    rules:
+      - uid: disk-space
+        title: "Disk almost full"
+        condition: B
+        for: 10m
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ humanize $values.A.Value }}% of the disk is free."
+        data:
+          - refId: A
+            datasourceUid: metrics
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                100 * node_filesystem_avail_bytes{mountpoint="/", fstype!="rootfs"} / node_filesystem_size_bytes{mountpoint="/", fstype!="rootfs"}
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [15] }
+
+      - uid: memory
+        title: "Memory almost full"
+        condition: B
+        for: 10m
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ humanize $values.A.Value }}% of the memory is available."
+        data:
+          - refId: A
+            datasourceUid: metrics
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                100 * node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [10] }
+
+      - uid: cpu-load
+        title: "High CPU load"
+        condition: B
+        for: 15m
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: warning
+        annotations:
+          summary: "The load is {{ humanize $values.A.Value }} per CPU core."
+        data:
+          - refId: A
+            datasourceUid: metrics
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                node_load15 / count without (cpu, mode) (node_cpu_seconds_total{mode="idle"})
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [1.5] }
+
+      - uid: unit-failed
+        title: "Scheduled job failed"
+        condition: B
+        for: 1m
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.name }} failed. Its log is in Grafana."
+        data:
+          - refId: A
+            datasourceUid: metrics
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                node_systemd_unit_state{state="failed", type!="timer"}
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+      - uid: backup-late
+        title: "Backup is late"
+        condition: B
+        for: 10m
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.name }} last ran {{ humanize $values.A.Value }} hours ago."
+        data:
+          - refId: A
+            datasourceUid: metrics
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                (time() - node_systemd_timer_last_trigger_seconds{name=~".+-backup.timer"}) / 3600
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [26] }
+
+      - uid: collector-silent
+        title: "No data from the server"
+        condition: B
+        for: 5m
+        noDataState: Alerting
+        execErrState: Alerting
+        labels:
+          severity: critical
+        annotations:
+          summary: "Alloy or VictoriaMetrics is not working, so other alerts may not arrive."
+        data:
+          - refId: A
+            datasourceUid: metrics
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                count(node_uname_info)
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+  - orgId: 1
+    name: Containers
+    folder: FINKI Hub
+    interval: 1m
+    rules:
+      - uid: container-down
+        title: "Container is down"
+        condition: B
+        for: 3m
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.name }} is not running."
+        data:
+          - refId: A
+            datasourceUid: metrics
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                count by (name) (last_over_time(container_start_time_seconds{name!~".*-(committee-sync|paper-refresh).*"}[1h])) unless count by (name) (container_start_time_seconds)
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+      - uid: container-unhealthy
+        title: "Container is unhealthy"
+        condition: B
+        for: 10m
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: critical
+        annotations:
+          summary: "The health check of {{ $labels.name }} fails."
+        data:
+          - refId: A
+            datasourceUid: metrics
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                min by (name) (container_health_state) == bool 0
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+      - uid: container-restarts
+        title: "Container keeps restarting"
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.name }} restarted {{ $values.A.Value }} times in 30 minutes."
+        data:
+          - refId: A
+            datasourceUid: metrics
+            relativeTimeRange: { from: 1800, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                changes((max by (name) (container_start_time_seconds))[30m:1m])
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [3] }
+
+      - uid: container-oom
+        title: "Container ran out of memory"
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.name }} was stopped for using too much memory."
+        data:
+          - refId: A
+            datasourceUid: metrics
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                sum by (name) (increase(container_oom_events_total[10m]))
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+  - orgId: 1
+    name: Logs
+    folder: FINKI Hub
+    interval: 1m
+    rules:
+      - uid: chat-api-5xx
+        title: "Chat API returns errors"
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $values.A.Value }} requests failed in 10 minutes."
+        data:
+          - refId: A
+            datasourceUid: logs
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                sum(count_over_time({container="finki-hub-chat-bot-api-1"} |~ `HTTP/[0-9.]+" 5[0-9][0-9]` [10m]))
+              queryType: instant
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [5] }
+
+      - uid: log-errors
+        title: "Many errors in a log"
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.container }} logged {{ $values.A.Value }} errors in 15 minutes."
+        data:
+          - refId: A
+            datasourceUid: logs
+            relativeTimeRange: { from: 900, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                sum by (container) (count_over_time({container=~"(finki-hub|directus).+", level="error"} [15m]))
+              queryType: instant
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [20] }

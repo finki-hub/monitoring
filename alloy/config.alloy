@@ -1,0 +1,220 @@
+// ---- Metrics ----
+
+prometheus.exporter.unix "host" {
+	procfs_path       = "/rootfs/proc"
+	sysfs_path        = "/rootfs/sys"
+	rootfs_path       = "/rootfs"
+	enable_collectors = ["systemd"]
+
+	filesystem {
+		mount_points_exclude = "^/(dev|proc|run|sys|var/lib/docker/.+)($|/)"
+	}
+
+	netclass {
+		ignored_devices = "^(veth.*|br-.*)$"
+	}
+
+	netdev {
+		device_exclude = "^(veth.*|br-.*)$"
+	}
+
+	systemd {
+		enable_restarts = true
+		unit_include    = "(directus|chatbot|finki-hub)-.+\\.(service|timer)|docker\\.service"
+	}
+}
+
+// Docker keeps its images in containerd, so cAdvisor needs both sockets.
+prometheus.exporter.cadvisor "containers" {
+	containerd_host        = "/run/containerd/containerd.sock"
+	docker_only            = true
+	housekeeping_interval  = "15s"
+	store_container_labels = false
+}
+
+prometheus.scrape "host" {
+	targets         = prometheus.exporter.unix.host.targets
+	forward_to      = [prometheus.remote_write.metrics.receiver]
+	job_name        = "host"
+	scrape_interval = "30s"
+}
+
+prometheus.scrape "containers" {
+	targets         = prometheus.exporter.cadvisor.containers.targets
+	forward_to      = [prometheus.relabel.containers.receiver]
+	job_name        = "containers"
+	scrape_interval = "30s"
+}
+
+prometheus.relabel "containers" {
+	forward_to = [prometheus.remote_write.metrics.receiver]
+
+	rule {
+		source_labels = ["__name__"]
+		regex         = "container_(cpu_usage_seconds_total|health_state|last_seen|memory_working_set_bytes|network_(receive|transmit)_bytes_total|oom_events_total|spec_memory_limit_bytes|start_time_seconds)"
+		action        = "keep"
+	}
+
+	rule {
+		source_labels = ["name"]
+		regex         = ".+"
+		action        = "keep"
+	}
+
+	// One container per user of the shell, named after them.
+	rule {
+		source_labels = ["name"]
+		regex         = "lab-.*"
+		action        = "drop"
+	}
+
+	// The id changes with every deploy; the name does not.
+	rule {
+		regex  = "id|image"
+		action = "labeldrop"
+	}
+}
+
+prometheus.scrape "monitoring" {
+	targets = [
+		{"__address__" = "127.0.0.1:12345", "service" = "alloy"},
+		{"__address__" = "127.0.0.1:3100", "service" = "loki"},
+		{"__address__" = "127.0.0.1:3002", "service" = "grafana"},
+	]
+	forward_to      = [prometheus.relabel.monitoring.receiver]
+	job_name        = "monitoring"
+	scrape_interval = "60s"
+}
+
+prometheus.relabel "monitoring" {
+	forward_to = [prometheus.remote_write.metrics.receiver]
+
+	rule {
+		source_labels = ["__name__"]
+		regex         = "up"
+		action        = "keep"
+	}
+}
+
+prometheus.remote_write "metrics" {
+	endpoint {
+		url = "http://127.0.0.1:8428/api/v1/write"
+	}
+}
+
+// ---- Logs ----
+
+discovery.docker "containers" {
+	host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "containers" {
+	targets = discovery.docker.containers.targets
+
+	// One container per user of the shell, named after them.
+	rule {
+		source_labels = ["__meta_docker_container_name"]
+		regex         = "/lab-.*"
+		action        = "drop"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_name"]
+		regex         = "/(.*)"
+		target_label  = "container"
+	}
+
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+		target_label  = "project"
+	}
+}
+
+loki.source.docker "containers" {
+	host       = "unix:///var/run/docker.sock"
+	targets    = discovery.relabel.containers.output
+	forward_to = [loki.process.logs.receiver]
+}
+
+loki.relabel "units" {
+	forward_to = []
+
+	rule {
+		source_labels = ["__journal__systemd_unit"]
+		regex         = "((directus|chatbot|finki-hub)-.+)\\.service"
+		action        = "keep"
+	}
+
+	rule {
+		source_labels = ["__journal__systemd_unit"]
+		target_label  = "unit"
+	}
+}
+
+loki.source.journal "units" {
+	path          = "/var/log/journal"
+	max_age       = "24h"
+	relabel_rules = loki.relabel.units.rules
+	labels        = {"project" = "systemd"}
+	forward_to    = [loki.process.logs.receiver]
+}
+
+loki.process "logs" {
+	forward_to = [loki.write.logs.receiver]
+
+	stage.drop {
+		expression          = "(GET|HEAD) /(health/?|health/health|hub/lab/ready|server/ping)[ ?\"]"
+		drop_counter_reason = "health_check"
+	}
+
+	stage.drop {
+		older_than          = "168h"
+		drop_counter_reason = "too_old"
+	}
+
+	// Terminal colours.
+	stage.replace {
+		expression = "(\\x1b\\[[0-9;]*m)"
+		replace    = ""
+	}
+
+	// The logs of the shell name users by their email address.
+	stage.replace {
+		expression = "([A-Za-z0-9._%+-]+(?:@|%40)[A-Za-z0-9.-]+\\.[A-Za-z]{2,})"
+		replace    = "<email>"
+	}
+
+	stage.static_labels {
+		values = {"level" = "unknown"}
+	}
+
+	// "[INFO]", "level=info", "- info:", "| INFO" and similar, near the start of the line.
+	stage.regex {
+		expression = "(?i)^.{0,60}?(?:^|[\\[\\]|=\":-]\\s?|\\t|\\s{2,})(?P<level>debug|info|warning|warn|error|critical|fatal)(?:[\\]:\"|\\s]|$)"
+	}
+
+	// Pino: {"level":30,...
+	stage.regex {
+		expression = "^\\{\"level\":(?P<level>[1-6]0)\\b"
+	}
+
+	// JupyterHub: [I 2026-12-29 ...
+	stage.regex {
+		expression = "^\\[(?P<level>[DIWEC]) \\d{4}-"
+	}
+
+	stage.template {
+		source   = "level"
+		template = "{{ $l := ToLower .Value }}{{ if or (eq $l \"debug\") (eq $l \"d\") (eq $l \"10\") (eq $l \"20\") }}debug{{ else if or (eq $l \"info\") (eq $l \"i\") (eq $l \"30\") }}info{{ else if or (eq $l \"warn\") (eq $l \"warning\") (eq $l \"w\") (eq $l \"40\") }}warn{{ else }}error{{ end }}"
+	}
+
+	stage.labels {
+		values = {"level" = ""}
+	}
+}
+
+loki.write "logs" {
+	endpoint {
+		url = "http://127.0.0.1:3100/loki/api/v1/push"
+	}
+}
