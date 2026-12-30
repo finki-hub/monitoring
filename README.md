@@ -21,8 +21,15 @@ Metrics, logs and alerts for the server that runs FINKI Hub.
    docker rm -f grafana-setup
    ```
 
-3. Run `docker compose up -d`.
-4. Point the reverse proxy for `grafana.finki-hub.com` to `127.0.0.1:3002`.
+3. Let Grafana read the database of the chat, for the Chat usage dashboard. Put the same password and the name of the database in `.env`:
+
+   ```sh
+   (printf '%s\n' "\\set password '$PASSWORD'"; cat postgres/chat-role.sql) |
+     docker exec -i finki-hub-chat-bot-db-1 sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+   ```
+
+4. Run `docker compose up -d`. The network of the chat (`finki_stack`) has to exist.
+5. Point the reverse proxy for `grafana.finki-hub.com` to `127.0.0.1:3002`.
 
 All ports listen on `127.0.0.1` only.
 
@@ -30,7 +37,7 @@ All ports listen on `127.0.0.1` only.
 
 - The accounts in `ADMIN_EMAILS` see everything after logging in with Google. The `admin` user with a password works too.
 - Every other Google account only gets into the public organization, with the dashboards in `grafana/dashboards-public`. It has no logs, and `vmauth/config.yaml` lists the metrics it can query.
-- Never add the `Logs` or `Metrics` data source to the public organization: a viewer can send any query to a data source.
+- Never add the `Chat database`, `Logs` or `Metrics` data source to the public organization: a viewer can send any query to a data source.
 
 ## Changes
 
@@ -47,6 +54,7 @@ All ports listen on `127.0.0.1` only.
 - Only containers from a Compose project are logged, so the output of a container started by hand is not stored.
 - The server with the GPU is measured through `/metrics` of the GPU API, once a minute.
 - The imports on the Jobs dashboard come from the log of `directus-watch` (`deploy/alerts.py` in finki-hub/data), which also reports late ones in Discord.
+- The Chat usage dashboard reads the database of the chat with a role that cannot see names, email addresses or messages. After restoring that database on a new server, run `postgres/chat-role.sql` again.
 - The Traffic dashboard needs the request log of Caddy, which leaves out addresses, headers and query strings.
 - VictoriaMetrics stops storing data when the disk has less than 5 GB free.
 - Removing or renaming a container on purpose triggers "Container is down" for up to an hour.

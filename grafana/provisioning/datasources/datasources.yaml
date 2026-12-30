@@ -17,6 +17,21 @@ datasources:
     access: proxy
     url: http://loki:3100
 
+  # Can only read what postgres/chat-role.sql allows.
+  - name: Chat database
+    uid: chat-db
+    type: grafana-postgresql-datasource
+    access: proxy
+    url: finki-hub-chat-bot-db-1:5432
+    user: grafana
+    jsonData:
+      database: ${CHAT_DB_NAME}
+      maxOpenConns: 4
+      postgresVersion: 1700
+      sslmode: disable
+    secureJsonData:
+      password: ${CHAT_DB_PASSWORD}
+
   - name: Public metrics
     uid: public-metrics
     orgId: 2
