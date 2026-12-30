@@ -1131,6 +1131,78 @@
           "legendFormat": "Disk"
         }
       ]
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Backup size",
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decbytes",
+          "custom": {
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": 120000
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1h",
+      "timeFrom": "14d",
+      "description": "Size of the nightly backups. Always shows the last 14 days.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "max by (backup) (last_over_time({unit=\"chatbot-backup.service\"} | regexp `backup \\S+: (?P<size>[0-9.]+[KMGT])` | size != \"\" | label_format backup=\"Chat database\" | keep backup, size | unwrap bytes(size) [30h]))",
+          "legendFormat": "{{backup}}",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "max by (backup) (last_over_time({unit=\"directus-backup.service\"} | regexp `backup \\S+: (?P<size>[0-9.]+[KMGT])` | size != \"\" | label_format backup=\"Directus database\" | keep backup, size | unwrap bytes(size) [30h]))",
+          "legendFormat": "{{backup}}",
+          "queryType": "range"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "max by (backup) (last_over_time({unit=\"directus-backup.service\"} | regexp ` (?P<size>[0-9.]+[KMGT]) uploads` | size != \"\" | label_format backup=\"Directus uploads\" | keep backup, size | unwrap bytes(size) [30h]))",
+          "legendFormat": "{{backup}}",
+          "queryType": "range"
+        }
+      ]
     }
   ]
 }
