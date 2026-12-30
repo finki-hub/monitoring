@@ -704,7 +704,7 @@
             "type": "prometheus",
             "uid": "public-metrics"
           },
-          "expr": "max by (site) (monitor_status{group=\"FINKI Hub\"})",
+          "expr": "min by (site) (monitor_status{group=\"FINKI Hub\"})",
           "instant": true,
           "range": false,
           "format": "table"
@@ -726,7 +726,7 @@
             "type": "prometheus",
             "uid": "public-metrics"
           },
-          "expr": "max by (site) (100 * monitor_uptime_ratio{group=\"FINKI Hub\", window=\"1d\"})",
+          "expr": "min by (site) (100 * monitor_uptime_ratio{group=\"FINKI Hub\", window=\"1d\"})",
           "instant": true,
           "range": false,
           "format": "table"
@@ -737,7 +737,7 @@
             "type": "prometheus",
             "uid": "public-metrics"
           },
-          "expr": "max by (site) (100 * monitor_uptime_ratio{group=\"FINKI Hub\", window=\"30d\"})",
+          "expr": "min by (site) (100 * monitor_uptime_ratio{group=\"FINKI Hub\", window=\"30d\"})",
           "instant": true,
           "range": false,
           "format": "table"

@@ -315,7 +315,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "max by (site) (monitor_status{group=\"FINKI Hub\"})",
+          "expr": "min by (site) (monitor_status{group=\"FINKI Hub\"})",
           "instant": true,
           "range": false,
           "format": "table"
@@ -337,7 +337,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "max by (site) (100 * monitor_uptime_ratio{group=\"FINKI Hub\", window=\"1d\"})",
+          "expr": "min by (site) (100 * monitor_uptime_ratio{group=\"FINKI Hub\", window=\"1d\"})",
           "instant": true,
           "range": false,
           "format": "table"
@@ -348,7 +348,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "max by (site) (100 * monitor_uptime_ratio{group=\"FINKI Hub\", window=\"30d\"})",
+          "expr": "min by (site) (100 * monitor_uptime_ratio{group=\"FINKI Hub\", window=\"30d\"})",
           "instant": true,
           "range": false,
           "format": "table"
@@ -359,7 +359,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "max by (site) (monitor_cert_days_remaining{group=\"FINKI Hub\"})",
+          "expr": "min by (site) (monitor_cert_days_remaining{group=\"FINKI Hub\"})",
           "instant": true,
           "range": false,
           "format": "table"
@@ -435,7 +435,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "max by (site) (monitor_status{group=\"FINKI Hub\"})",
+          "expr": "min by (site) (monitor_status{group=\"FINKI Hub\"})",
           "legendFormat": "{{site}}"
         }
       ]
@@ -491,7 +491,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "topk_max(8, monitor_response_time{group=\"FINKI Hub\"} >= 0)",
+          "expr": "topk_max(8, max by (site) (monitor_response_time{group=\"FINKI Hub\"} >= 0))",
           "legendFormat": "{{site}}"
         }
       ]
@@ -782,7 +782,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "max by (site) (monitor_status{group=\"FINKI\"})",
+          "expr": "min by (site) (monitor_status{group=\"FINKI\"})",
           "instant": true,
           "range": false,
           "format": "table"
@@ -804,7 +804,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "max by (site) (100 * monitor_uptime_ratio{group=\"FINKI\", window=\"1d\"})",
+          "expr": "min by (site) (100 * monitor_uptime_ratio{group=\"FINKI\", window=\"1d\"})",
           "instant": true,
           "range": false,
           "format": "table"
@@ -815,7 +815,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "max by (site) (100 * monitor_uptime_ratio{group=\"FINKI\", window=\"30d\"})",
+          "expr": "min by (site) (100 * monitor_uptime_ratio{group=\"FINKI\", window=\"30d\"})",
           "instant": true,
           "range": false,
           "format": "table"
@@ -826,7 +826,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "max by (site) (monitor_cert_days_remaining{group=\"FINKI\"})",
+          "expr": "min by (site) (monitor_cert_days_remaining{group=\"FINKI\"})",
           "instant": true,
           "range": false,
           "format": "table"
@@ -902,7 +902,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "max by (site) (monitor_status{group=\"FINKI\"})",
+          "expr": "min by (site) (monitor_status{group=\"FINKI\"})",
           "legendFormat": "{{site}}"
         }
       ]

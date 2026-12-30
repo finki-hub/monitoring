@@ -381,7 +381,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "count(monitor_status{group=\"FINKI Hub\"} == 0) or (0 * count(monitor_status{group=\"FINKI Hub\"}))",
+          "expr": "count(min by (site) (monitor_status{group=\"FINKI Hub\"}) == 0) or (0 * count(monitor_status{group=\"FINKI Hub\"}))",
           "instant": true,
           "range": false
         }
@@ -1366,7 +1366,7 @@
             "type": "prometheus",
             "uid": "metrics"
           },
-          "expr": "topk_max(8, monitor_response_time{group=\"FINKI Hub\"} >= 0)",
+          "expr": "topk_max(8, max by (site) (monitor_response_time{group=\"FINKI Hub\"} >= 0))",
           "legendFormat": "{{site}}"
         }
       ]

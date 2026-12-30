@@ -116,20 +116,20 @@ prometheus.relabel "websites" {
 
 	rule {
 		source_labels = ["__name__"]
-		regex         = "monitor_(cert_days_remaining|response_time|status|uptime_ratio)"
+		regex         = "up|monitor_(cert_days_remaining|response_time|status|uptime_ratio)"
 		action        = "keep"
 	}
 
-	// Groups of monitors have no address.
+	// Groups of monitors have no address. Neither have monitors that are not of a website.
 	rule {
 		source_labels = ["monitor_url"]
-		regex         = "https?://([^/:?]+).*"
+		regex         = "https?://(?:[^/@]*@)?([^/:?#]+).*"
 		target_label  = "site"
 	}
 
 	rule {
-		source_labels = ["site"]
-		regex         = ".+"
+		source_labels = ["__name__", "site"]
+		regex         = "up;|.+;.+"
 		action        = "keep"
 	}
 
@@ -146,7 +146,7 @@ prometheus.relabel "websites" {
 	}
 
 	rule {
-		regex  = "monitor_.+"
+		regex  = "monitor_(hostname|name|port|type|url)"
 		action = "labeldrop"
 	}
 }
