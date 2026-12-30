@@ -248,6 +248,12 @@ loki.process "logs" {
 		drop_counter_reason = "health_check"
 	}
 
+	// Directus says this about every request that did not come through Cloudflare.
+	stage.drop {
+		expression          = "Custom IP header didn't return valid IP address"
+		drop_counter_reason = "directus_local_request"
+	}
+
 	stage.drop {
 		older_than          = "168h"
 		drop_counter_reason = "too_old"
