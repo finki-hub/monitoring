@@ -98,6 +98,59 @@ prometheus.relabel "monitoring" {
 	}
 }
 
+// The websites, as checked by Uptime Kuma.
+prometheus.scrape "websites" {
+	targets         = [{"__address__" = "127.0.0.1:3001"}]
+	forward_to      = [prometheus.relabel.websites.receiver]
+	job_name        = "websites"
+	scrape_interval = "60s"
+
+	basic_auth {
+		username = "alloy"
+		password = sys.env("UPTIME_KUMA_API_KEY")
+	}
+}
+
+prometheus.relabel "websites" {
+	forward_to = [prometheus.remote_write.metrics.receiver]
+
+	rule {
+		source_labels = ["__name__"]
+		regex         = "monitor_(cert_days_remaining|response_time|status|uptime_ratio)"
+		action        = "keep"
+	}
+
+	// Groups of monitors have no address.
+	rule {
+		source_labels = ["monitor_url"]
+		regex         = "https?://([^/:?]+).*"
+		target_label  = "site"
+	}
+
+	rule {
+		source_labels = ["site"]
+		regex         = ".+"
+		action        = "keep"
+	}
+
+	rule {
+		target_label = "group"
+		replacement  = "FINKI"
+	}
+
+	rule {
+		source_labels = ["site"]
+		regex         = "(.+\\.)?(finki-hub\\.com|learnify\\.mk)"
+		target_label  = "group"
+		replacement   = "FINKI Hub"
+	}
+
+	rule {
+		regex  = "monitor_.+"
+		action = "labeldrop"
+	}
+}
+
 prometheus.remote_write "metrics" {
 	endpoint {
 		url = "http://127.0.0.1:8428/api/v1/write"

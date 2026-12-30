@@ -36,6 +36,7 @@ All ports listen on `127.0.0.1` only.
 
 - Dashboards: `grafana/dashboards`. Grafana loads changes by itself. `overview.json` is the home page.
 - Alerts: `grafana/provisioning/alerting`. Run `docker compose restart grafana` after a change.
+- Websites: Uptime Kuma checks them and sends its own alerts. A monitor added there shows up in Grafana by itself.
 - Collection: `alloy/config.alloy`. Run `docker compose restart alloy` after a change.
 
 ## Notes
