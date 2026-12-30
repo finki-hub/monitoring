@@ -397,11 +397,164 @@
     },
     {
       "id": 7,
+      "type": "stat",
+      "title": "Nothing useful found, 14 days",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 8,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Answers for which the search found nothing useful. These questions may be missing from the FAQ.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum(count_over_time({container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` |= `\"test\": false` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` |~ `\"retrieval_gap\": \"(no|weak)_results\"` [14d]))",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Likes, 14 days",
+      "gridPos": {
+        "x": 8,
+        "y": 4,
+        "w": 8,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Every rating counts, also when somebody changes theirs.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum(count_over_time({container=\"finki-hub-chat-bot-api-1\"} |= `Recorded like feedback` [14d]))",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "stat",
+      "title": "Dislikes, 14 days",
+      "gridPos": {
+        "x": 16,
+        "y": 4,
+        "w": 8,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Every rating counts, also when somebody changes theirs.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum(count_over_time({container=\"finki-hub-chat-bot-api-1\"} |= `Recorded dislike feedback` [14d]))",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 10,
       "type": "timeseries",
       "title": "Answer time",
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 8,
         "w": 12,
         "h": 9
       },
@@ -466,12 +619,12 @@
       ]
     },
     {
-      "id": 8,
+      "id": 11,
       "type": "timeseries",
       "title": "Questions per hour",
       "gridPos": {
         "x": 12,
-        "y": 4,
+        "y": 8,
         "w": 12,
         "h": 9
       },
@@ -521,12 +674,12 @@
       ]
     },
     {
-      "id": 9,
+      "id": 12,
       "type": "timeseries",
       "title": "Average time per step",
       "gridPos": {
         "x": 0,
-        "y": 13,
+        "y": 17,
         "w": 12,
         "h": 9
       },
@@ -602,12 +755,12 @@
       ]
     },
     {
-      "id": 10,
+      "id": 13,
       "type": "timeseries",
       "title": "Outcomes",
       "gridPos": {
         "x": 12,
-        "y": 13,
+        "y": 17,
         "w": 12,
         "h": 9
       },
@@ -734,12 +887,12 @@
       ]
     },
     {
-      "id": 11,
+      "id": 14,
       "type": "table",
       "title": "Models",
       "gridPos": {
         "x": 0,
-        "y": 22,
+        "y": 26,
         "w": 24,
         "h": 6
       },
@@ -878,12 +1031,12 @@
       ]
     },
     {
-      "id": 12,
+      "id": 15,
       "type": "logs",
       "title": "Slow and failed answers",
       "gridPos": {
         "x": 0,
-        "y": 28,
+        "y": 32,
         "w": 12,
         "h": 10
       },
@@ -917,12 +1070,12 @@
       ]
     },
     {
-      "id": 13,
+      "id": 16,
       "type": "logs",
       "title": "Warnings and errors",
       "gridPos": {
         "x": 12,
-        "y": 28,
+        "y": 32,
         "w": 12,
         "h": 10
       },
