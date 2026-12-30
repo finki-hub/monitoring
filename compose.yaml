@@ -87,6 +87,8 @@ services:
       - victoria-metrics
       - vmauth
     environment:
+      CHAT_DB_NAME: ${CHAT_DB_NAME:-}
+      CHAT_DB_PASSWORD: ${CHAT_DB_PASSWORD:-}
       DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:?DISCORD_WEBHOOK_URL is required}
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/overview.json
@@ -120,6 +122,9 @@ services:
       timeout: 5s
     image: grafana/grafana:13.4.1
     mem_limit: 512m
+    networks:
+      - default
+      - chat
     ports:
       - "127.0.0.1:3002:3000"
     restart: unless-stopped
@@ -128,6 +133,12 @@ services:
       - ./grafana/dashboards-public:/etc/grafana/dashboards-public:ro
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - grafana-data:/var/lib/grafana
+
+networks:
+  # The network of the chat, for its database.
+  chat:
+    external: true
+    name: finki_stack
 
 volumes:
   alloy-data:
