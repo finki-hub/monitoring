@@ -560,7 +560,7 @@
     },
     {
       "id": 9,
-      "type": "bargauge",
+      "type": "table",
       "title": "Most used commands",
       "gridPos": {
         "x": 12,
@@ -582,28 +582,57 @@
           "decimals": 0,
           "min": 0
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Command"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 250
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Uses"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic"
+                }
+              }
+            ]
+          }
+        ]
       },
       "options": {
-        "orientation": "horizontal",
-        "displayMode": "basic",
-        "showUnfilled": false,
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
-        }
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Uses",
+            "desc": true
+          }
+        ]
       },
       "transformations": [
         {
-          "id": "sortBy",
+          "id": "organize",
           "options": {
-            "sort": [
-              {
-                "field": "Value #A",
-                "desc": true
-              }
-            ]
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "command": "Command",
+              "Value #A": "Uses"
+            }
           }
         }
       ],
@@ -619,8 +648,8 @@
             "uid": "logs"
           },
           "expr": "topk(10, sum by (command) (count_over_time({container=\"finki-hub-discord-bot-bot-1\"} |~ `info: \\[(Chat|User|Message)\\] ` | regexp `info: \\[[A-Za-z]+\\] (?P<user>[^:]+): (?P<command>[^\\[]+) \\[.*\\]$` [$__range])))",
-          "legendFormat": "{{command}}",
-          "queryType": "instant"
+          "queryType": "instant",
+          "format": "table"
         }
       ]
     },
