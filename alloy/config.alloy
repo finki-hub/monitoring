@@ -173,6 +173,13 @@ discovery.relabel "containers" {
 		action        = "drop"
 	}
 
+	// Containers started by hand: their output can be an export of a database.
+	rule {
+		source_labels = ["__meta_docker_container_label_com_docker_compose_project"]
+		regex         = ""
+		action        = "drop"
+	}
+
 	rule {
 		source_labels = ["__meta_docker_container_name"]
 		regex         = "/(.*)"

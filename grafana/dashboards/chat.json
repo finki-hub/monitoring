@@ -1032,11 +1032,133 @@
     },
     {
       "id": 15,
+      "type": "table",
+      "title": "What the chat looks up",
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 24,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "Typical time|Slowest 5%"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "0"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Uses",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "name": "Tool",
+              "Value #A": "Uses",
+              "Value #B": "Failed",
+              "Value #C": "Typical time",
+              "Value #D": "Slowest 5%"
+            }
+          }
+        }
+      ],
+      "description": "The tools that the chat used to find its answers.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum by (name) (count_over_time({container=\"finki-hub-chat-bot-api-1\"} |= `chat.tool ` |= `\"test\": false` | regexp `chat[.]tool (?P<body>.*)$` | line_format `{{.body}}` | json name=\"name\", ms=\"ms\", ok=\"ok\" [$__range]))",
+          "queryType": "instant",
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum by (name) (count_over_time({container=\"finki-hub-chat-bot-api-1\"} |= `chat.tool ` |= `\"test\": false` | regexp `chat[.]tool (?P<body>.*)$` | line_format `{{.body}}` | json name=\"name\", ms=\"ms\", ok=\"ok\" | ok=\"false\" [$__range]))",
+          "queryType": "instant",
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "quantile_over_time(0.5, {container=\"finki-hub-chat-bot-api-1\"} |= `chat.tool ` |= `\"test\": false` | regexp `chat[.]tool (?P<body>.*)$` | line_format `{{.body}}` | json name=\"name\", ms=\"ms\", ok=\"ok\" | keep name, ms | unwrap ms [$__range]) by (name)",
+          "queryType": "instant",
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "quantile_over_time(0.95, {container=\"finki-hub-chat-bot-api-1\"} |= `chat.tool ` |= `\"test\": false` | regexp `chat[.]tool (?P<body>.*)$` | line_format `{{.body}}` | json name=\"name\", ms=\"ms\", ok=\"ok\" | keep name, ms | unwrap ms [$__range]) by (name)",
+          "queryType": "instant",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 16,
       "type": "logs",
       "title": "Slow and failed answers",
       "gridPos": {
         "x": 0,
-        "y": 32,
+        "y": 41,
         "w": 12,
         "h": 10
       },
@@ -1070,12 +1192,12 @@
       ]
     },
     {
-      "id": 16,
+      "id": 17,
       "type": "logs",
       "title": "Warnings and errors",
       "gridPos": {
         "x": 12,
-        "y": 32,
+        "y": 41,
         "w": 12,
         "h": 10
       },

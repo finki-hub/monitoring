@@ -638,7 +638,7 @@
             "type": "loki",
             "uid": "logs"
           },
-          "expr": "sum(count_over_time({container=~\"(finki-hub|directus|caddy).*\", container!~\"finki-hub-monitoring.*\", level=\"error\"}[24h]))",
+          "expr": "sum(count_over_time({container=~\"(finki-hub|directus|caddy).*\", container!~\"finki-hub-monitoring.*\", level=\"error\"} != `http.log.access`[24h]))",
           "queryType": "instant"
         }
       ]
@@ -1025,7 +1025,7 @@
             "type": "loki",
             "uid": "logs"
           },
-          "expr": "sum by (container) (count_over_time({container=~\"(finki-hub|directus|caddy).*\", container!~\"finki-hub-monitoring.*\", level=\"error\"}[$__auto]))",
+          "expr": "sum by (container) (count_over_time({container=~\"(finki-hub|directus|caddy).*\", container!~\"finki-hub-monitoring.*\", level=\"error\"} != `http.log.access`[$__auto]))",
           "legendFormat": "{{container}}",
           "queryType": "range"
         }
@@ -1063,7 +1063,7 @@
             "type": "loki",
             "uid": "logs"
           },
-          "expr": "{container=~\"(finki-hub|directus|caddy).*\", container!~\"finki-hub-monitoring.*\", level=\"error\"} | line_format `{{.container}}  {{__line__}}`",
+          "expr": "{container=~\"(finki-hub|directus|caddy).*\", container!~\"finki-hub-monitoring.*\", level=\"error\"} != `http.log.access` | line_format `{{.container}}  {{__line__}}`",
           "queryType": "range",
           "maxLines": 100
         }

@@ -1,0 +1,653 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "name": "Updates and restarts",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "metrics"
+        },
+        "enable": true,
+        "iconColor": "blue",
+        "expr": "1000 * max by (name) (container_start_time_seconds{name=~\"(finki-hub|directus|caddy).*-[0-9]+\", name!~\"finki-hub-monitoring.*|.*(committee-sync|paper-refresh).*\"})",
+        "step": "60s",
+        "titleFormat": "{{name}} started",
+        "useValueForTime": "on"
+      }
+    ]
+  },
+  "uid": "traffic",
+  "title": "Traffic",
+  "tags": [
+    "finki-hub"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "editable": false,
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "finki-hub"
+      ],
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": true,
+      "title": "",
+      "targetBlank": false
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Requests",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Requests to the sites on this server, bots included. The checks of Uptime Kuma are left out.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum(count_over_time({container=\"caddy-caddy-1\"} |= `http.log.access` | json site=\"request.host\", status=\"status\", duration=\"duration\", path=\"request.uri\", method=\"request.method\" | site=~\"(.+[.])?(finki-hub[.]com|learnify[.]mk)\" [$__range]))",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Server errors",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Status 500 and above: something failed on our side.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum(count_over_time({container=\"caddy-caddy-1\"} |= `http.log.access` | json site=\"request.host\", status=\"status\", duration=\"duration\", path=\"request.uri\", method=\"request.method\" | site=~\"(.+[.])?(finki-hub[.]com|learnify[.]mk)\" | status=~\"5..\" [$__range]))",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Too many requests",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 100
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Status 429: somebody reached a request limit.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum(count_over_time({container=\"caddy-caddy-1\"} |= `http.log.access` | json site=\"request.host\", status=\"status\", duration=\"duration\", path=\"request.uri\", method=\"request.method\" | site=~\"(.+[.])?(finki-hub[.]com|learnify[.]mk)\" | status=\"429\" [$__range]))",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Not found or no access",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Status 401, 403 and 404. Mostly bots that look for files such as /.env.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum(count_over_time({container=\"caddy-caddy-1\"} |= `http.log.access` | json site=\"request.host\", status=\"status\", duration=\"duration\", path=\"request.uri\", method=\"request.method\" | site=~\"(.+[.])?(finki-hub[.]com|learnify[.]mk)\" | status=~\"401|403|404\" [$__range]))",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Sites",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 10
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 240
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "Typical time|Slowest 5%"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "Server errors|Refused or not found"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "0"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Requests",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "site": "Site",
+              "Value #A": "Requests",
+              "Value #B": "Server errors",
+              "Value #C": "Refused or not found",
+              "Value #D": "Typical time",
+              "Value #E": "Slowest 5%"
+            }
+          }
+        }
+      ],
+      "description": "Answers of the chat count until their last word, so they take longer than other requests.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum by (site) (count_over_time({container=\"caddy-caddy-1\"} |= `http.log.access` | json site=\"request.host\", status=\"status\", duration=\"duration\", path=\"request.uri\", method=\"request.method\" | site=~\"(.+[.])?(finki-hub[.]com|learnify[.]mk)\" [$__range]))",
+          "queryType": "instant",
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum by (site) (count_over_time({container=\"caddy-caddy-1\"} |= `http.log.access` | json site=\"request.host\", status=\"status\", duration=\"duration\", path=\"request.uri\", method=\"request.method\" | site=~\"(.+[.])?(finki-hub[.]com|learnify[.]mk)\" | status=~\"5..\" [$__range]))",
+          "queryType": "instant",
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum by (site) (count_over_time({container=\"caddy-caddy-1\"} |= `http.log.access` | json site=\"request.host\", status=\"status\", duration=\"duration\", path=\"request.uri\", method=\"request.method\" | site=~\"(.+[.])?(finki-hub[.]com|learnify[.]mk)\" | status=~\"4..\" [$__range]))",
+          "queryType": "instant",
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "quantile_over_time(0.5, {container=\"caddy-caddy-1\"} |= `http.log.access` | json site=\"request.host\", status=\"status\", duration=\"duration\", path=\"request.uri\", method=\"request.method\" | site=~\"(.+[.])?(finki-hub[.]com|learnify[.]mk)\" | status != \"101\" | keep site, duration | unwrap duration [$__range]) by (site)",
+          "queryType": "instant",
+          "format": "table"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "quantile_over_time(0.95, {container=\"caddy-caddy-1\"} |= `http.log.access` | json site=\"request.host\", status=\"status\", duration=\"duration\", path=\"request.uri\", method=\"request.method\" | site=~\"(.+[.])?(finki-hub[.]com|learnify[.]mk)\" | status != \"101\" | keep site, duration | unwrap duration [$__range]) by (site)",
+          "queryType": "instant",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Requests per hour",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "decimals": 0,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1h",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum by (site) (count_over_time({container=\"caddy-caddy-1\"} |= `http.log.access` | json site=\"request.host\", status=\"status\", duration=\"duration\", path=\"request.uri\", method=\"request.method\" | site=~\"(.+[.])?(finki-hub[.]com|learnify[.]mk)\" [1h]))",
+          "legendFormat": "{{site}}",
+          "queryType": "range",
+          "step": "1h"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Server errors per hour",
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "decimals": 0,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1h",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum by (site) (count_over_time({container=\"caddy-caddy-1\"} |= `http.log.access` | json site=\"request.host\", status=\"status\", duration=\"duration\", path=\"request.uri\", method=\"request.method\" | site=~\"(.+[.])?(finki-hub[.]com|learnify[.]mk)\" | status=~\"5..\" [1h]))",
+          "legendFormat": "{{site}}",
+          "queryType": "range",
+          "step": "1h"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "table",
+      "title": "Failed requests",
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 12,
+        "h": 11
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Site"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 240
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "Status|Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Requests",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "site": 0,
+              "path": 1,
+              "status": 2,
+              "Value #A": 3
+            },
+            "renameByName": {
+              "site": "Site",
+              "path": "Path",
+              "status": "Status",
+              "Value #A": "Requests"
+            }
+          }
+        }
+      ],
+      "description": "Without requests for addresses that do not exist.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "topk(30, sum by (site, path, status) (count_over_time({container=\"caddy-caddy-1\"} |= `http.log.access` | json site=\"request.host\", status=\"status\", duration=\"duration\", path=\"request.uri\", method=\"request.method\" | site=~\"(.+[.])?(finki-hub[.]com|learnify[.]mk)\" | status=~\"5..|400|403|429\" [$__range])))",
+          "queryType": "instant",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "logs",
+      "title": "Slow requests",
+      "gridPos": {
+        "x": 12,
+        "y": 23,
+        "w": 12,
+        "h": 11
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "enableLogDetails": true,
+        "sortOrder": "Descending",
+        "dedupStrategy": "none"
+      },
+      "description": "Requests that took longer than 5 seconds. For answers of the chat this is normal.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "{container=\"caddy-caddy-1\"} |= `http.log.access` | json site=\"request.host\", status=\"status\", duration=\"duration\", path=\"request.uri\", method=\"request.method\" | site=~\"(.+[.])?(finki-hub[.]com|learnify[.]mk)\" | status != \"101\" | duration > 5 | line_format `{{ printf \"%.1f\" (float64 .duration) }} s, {{ .status }}, {{ .method }} {{ .site }}{{ .path }}`",
+          "queryType": "range",
+          "maxLines": 200
+        }
+      ]
+    }
+  ]
+}
