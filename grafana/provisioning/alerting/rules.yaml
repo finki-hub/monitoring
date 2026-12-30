@@ -529,3 +529,32 @@ groups:
               expression: A
               conditions:
                 - evaluator: { type: gt, params: [2] }
+
+      - uid: scraper-stopped
+        title: Scraper has stopped
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: warning
+        annotations:
+          summary: "The scraper {{ $labels.scraper }} has not run for more than 3 hours."
+        data:
+          - refId: A
+            datasourceUid: logs
+            relativeTimeRange: { from: 604800, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                sum by (scraper) (count_over_time({container="finki-hub-services-scraper-scraper-1"} |~ `\] Finished: |Error in \*\*` | regexp `(\[|Error in \*\*)(?P<scraper>[^*\]]+)(\] Finished: |\*\*)` | scraper!="" [7d]))
+                unless sum by (scraper) (count_over_time({container="finki-hub-services-scraper-scraper-1"} |~ `\] Finished: |Error in \*\*` | regexp `(\[|Error in \*\*)(?P<scraper>[^*\]]+)(\] Finished: |\*\*)` | scraper!="" [3h]))
+              queryType: instant
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
