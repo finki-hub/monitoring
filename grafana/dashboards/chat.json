@@ -1,0 +1,958 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "name": "Updates and restarts",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "metrics"
+        },
+        "enable": true,
+        "iconColor": "blue",
+        "expr": "1000 * max by (name) (container_start_time_seconds{name=~\"(finki-hub|directus|caddy).*-[0-9]+\", name!~\"finki-hub-monitoring.*|.*(committee-sync|paper-refresh).*\"})",
+        "step": "60s",
+        "titleFormat": "{{name}} started",
+        "useValueForTime": "on"
+      }
+    ]
+  },
+  "uid": "chat",
+  "title": "Chat",
+  "tags": [
+    "finki-hub"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 41,
+  "editable": false,
+  "refresh": "1m",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "finki-hub"
+      ],
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": true,
+      "title": "",
+      "targetBlank": false
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Questions",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "In the selected time, test questions included.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum(count_over_time({container=\"finki-hub-chat-bot-api-1\"} |= `Received chat request` [$__range]))",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "First words",
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 8000
+              },
+              {
+                "color": "red",
+                "value": 15000
+              }
+            ]
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Time until the answer starts to appear, for half of the answers.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "quantile_over_time(0.5, {container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json v=\"ttft_ms\" | v != \"\" | keep v | unwrap v [$__range]) by ()",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Whole answer",
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 12000
+              },
+              {
+                "color": "red",
+                "value": 20000
+              }
+            ]
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Time until the answer is complete, for half of the answers.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "quantile_over_time(0.5, {container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json v=\"total_ms\" | v != \"\" | keep v | unwrap v [$__range]) by ()",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Slowest answers",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 20000
+              },
+              {
+                "color": "red",
+                "value": 40000
+              }
+            ]
+          },
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "1 in 20 answers takes longer than this.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "quantile_over_time(0.95, {container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json v=\"total_ms\" | v != \"\" | keep v | unwrap v [$__range]) by ()",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Failed answers",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "The model failed or gave an empty answer. The Chat errors number on Overview does not include these.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum(count_over_time({container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json outcome=\"outcome\" | outcome=~\"provider_error|empty_answer\" [$__range]))",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Search retries",
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 10
+              },
+              {
+                "color": "red",
+                "value": 50
+              }
+            ]
+          },
+          "noValue": "0"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "How often the GPU server did not answer a search request.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum(count_over_time({container=\"finki-hub-chat-bot-api-1\", level=~\"warn|error\"} |~ `Embedding attempt|Embedding failed|Reranker attempt|Reranking failed` [$__range]))",
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Answer time",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "fillOpacity": 0,
+            "showPoints": "always",
+            "spanNulls": 7200000
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "30m",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "quantile_over_time(0.5, {container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json v=\"ttft_ms\" | v != \"\" | keep v | unwrap v [$__auto]) by ()",
+          "legendFormat": "First words, median",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "quantile_over_time(0.5, {container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json v=\"total_ms\" | v != \"\" | keep v | unwrap v [$__auto]) by ()",
+          "legendFormat": "Whole answer, median",
+          "queryType": "range"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "quantile_over_time(0.95, {container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json v=\"total_ms\" | v != \"\" | keep v | unwrap v [$__auto]) by ()",
+          "legendFormat": "Whole answer, slowest 5%",
+          "queryType": "range"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Questions per hour",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "decimals": 0,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1h",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum by (source) (count_over_time({container=\"finki-hub-chat-bot-api-1\"} |= `Received chat request` | regexp `\"interface\": \"(?P<source>[a-z]+)\"` [1h]))",
+          "legendFormat": "{{source}}",
+          "queryType": "range",
+          "step": "1h"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Average time per step",
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "fillOpacity": 0,
+            "showPoints": "always",
+            "spanNulls": 7200000
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "30m",
+      "description": "Where the time of an answer goes. Sorting and embedding run on the GPU server.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "avg_over_time( {container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json v=\"model_ms\" | v != \"\" | keep v | unwrap v [$__auto]) by ()",
+          "legendFormat": "Model",
+          "queryType": "range"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "avg_over_time( {container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json v=\"spans[\\\"retrieval.rerank\\\"]\" | v != \"\" | keep v | unwrap v [$__auto]) by ()",
+          "legendFormat": "Sorting the results",
+          "queryType": "range"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "avg_over_time( {container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json v=\"spans[\\\"retrieval.embed\\\"]\" | v != \"\" | keep v | unwrap v [$__auto]) by ()",
+          "legendFormat": "Embedding",
+          "queryType": "range"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "avg_over_time( {container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json v=\"spans[\\\"retrieval.vector_search\\\"]\" | v != \"\" | keep v | unwrap v [$__auto]) by ()",
+          "legendFormat": "Database search",
+          "queryType": "range"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Outcomes",
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            }
+          },
+          "decimals": 0,
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "completed"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Answered"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "provider_error"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Model failed"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "empty_answer"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Empty answer"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "client_disconnect"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Visitor left"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1h",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum by (outcome) (count_over_time({container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json outcome=\"outcome\" [1h]))",
+          "legendFormat": "{{outcome}}",
+          "queryType": "range",
+          "step": "1h"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "table",
+      "title": "Models",
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 6
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "First words|Whole answer"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tokens per second"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failed"
+            },
+            "properties": [
+              {
+                "id": "noValue",
+                "value": "0"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "sortBy": [
+          {
+            "displayName": "Answers",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "model": "Model",
+              "Value #A": "Answers",
+              "Value #B": "Failed",
+              "Value #C": "First words",
+              "Value #D": "Whole answer",
+              "Value #E": "Tokens per second"
+            }
+          }
+        }
+      ],
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum by (model) (count_over_time({container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json model=\"inference_model\" [$__range]))",
+          "queryType": "instant",
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum by (model) (count_over_time({container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json model=\"inference_model\", outcome=\"outcome\" | outcome=~\"provider_error|empty_answer\" [$__range]))",
+          "queryType": "instant",
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "quantile_over_time(0.5, {container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json model=\"inference_model\", v=\"ttft_ms\" | v != \"\" | keep model, v | unwrap v [$__range]) by (model)",
+          "queryType": "instant",
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "quantile_over_time(0.5, {container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json model=\"inference_model\", v=\"total_ms\" | v != \"\" | keep model, v | unwrap v [$__range]) by (model)",
+          "queryType": "instant",
+          "format": "table"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "quantile_over_time(0.5, {container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json model=\"inference_model\", v=\"tokens_per_sec\" | v != \"\" | keep model, v | unwrap v [$__range]) by (model)",
+          "queryType": "instant",
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "logs",
+      "title": "Slow and failed answers",
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 12,
+        "h": 10
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "enableLogDetails": true,
+        "sortOrder": "Descending",
+        "dedupStrategy": "none"
+      },
+      "description": "Answers that took longer than 15 seconds or did not finish.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "{container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json total=\"total_ms\", first=\"ttft_ms\", model=\"inference_model\", outcome=\"outcome\", turns=\"model_turns\" | total > 15000 or outcome != \"completed\" | line_format `{{ .outcome }}: {{ divf .total 1000 | printf \"%.1f\" }} s, {{ .turns }} steps, {{ .model }}`",
+          "queryType": "range",
+          "maxLines": 200
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "type": "logs",
+      "title": "Warnings and errors",
+      "gridPos": {
+        "x": 12,
+        "y": 28,
+        "w": 12,
+        "h": 10
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "enableLogDetails": true,
+        "sortOrder": "Descending",
+        "dedupStrategy": "none"
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "{container=\"finki-hub-chat-bot-api-1\", level=~\"warn|error\"} != `RERANKER_MIN_SCORE`",
+          "queryType": "range",
+          "maxLines": 200
+        }
+      ]
+    }
+  ]
+}
