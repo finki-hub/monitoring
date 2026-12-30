@@ -1371,6 +1371,46 @@
           "legendFormat": "{{site}}"
         }
       ]
+    },
+    {
+      "id": 21,
+      "type": "logs",
+      "title": "Alert history",
+      "gridPos": {
+        "x": 0,
+        "y": 39,
+        "w": 24,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "enableLogDetails": false,
+        "sortOrder": "Descending",
+        "dedupStrategy": "none"
+      },
+      "timeFrom": "14d",
+      "description": "When the alerts of Grafana fired and ended. Always shows the last 14 days. Collected since 31 December 2026.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "{from=\"state-history\"} | json now=\"current\", before=\"previous\", alert=\"ruleTitle\", name=\"labels.name\", container=\"labels.container\", scraper=\"labels.scraper\", backup=\"labels.backup\" | (now=~\"Alerting.*\" and before!~\"Alerting.*\") or (now=~\"Normal.*\" and before=~\"(Alerting|Recovering).*\") | line_format `{{ if hasPrefix \"Alerting\" .now }}🔴 Fired{{ else }}✅ Ended{{ end }}  {{ .alert }}  {{ or .name .container .scraper .backup }}`",
+          "queryType": "range",
+          "maxLines": 200
+        }
+      ]
     }
   ]
 }

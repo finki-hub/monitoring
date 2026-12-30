@@ -42,7 +42,7 @@ All ports listen on `127.0.0.1` only.
 ## Changes
 
 - Dashboards: `grafana/dashboards`. Grafana loads changes by itself. `overview.json` is the home page.
-- Alerts: `grafana/provisioning/alerting`. Run `docker compose restart grafana` after a change.
+- Alerts: `grafana/provisioning/alerting`. Run `docker compose restart grafana` after a change. The Discord message shows the `summary` and `check` of a rule and links to its `dashboard`.
 - Websites: Uptime Kuma checks them and sends its own alerts. A website added there shows up in Grafana by itself.
 - Collection: `alloy/config.alloy`. Run `docker compose restart alloy` after a change.
 
@@ -56,6 +56,7 @@ All ports listen on `127.0.0.1` only.
 - The imports on the Jobs dashboard come from the log of `directus-watch` (`deploy/alerts.py` in finki-hub/data), which also reports late ones in Discord.
 - The Chat usage dashboard reads the database of the chat with a role that cannot see names, email addresses or messages. After restoring that database on a new server, run `postgres/chat-role.sql` again.
 - The Traffic dashboard needs the request log of Caddy, which leaves out addresses, headers and query strings.
+- Grafana stores in Loki when an alert fired and ended. The Alert history on the Overview dashboard shows it. Uptime Kuma's alerts are not in it.
 - VictoriaMetrics stops storing data when the disk has less than 5 GB free.
 - Removing or renaming a container on purpose triggers "Container is down" for up to an hour.
 - Turning off a scraper on purpose triggers "Scraper has stopped" for up to a week, unless you silence it.
