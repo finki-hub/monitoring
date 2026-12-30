@@ -62,8 +62,12 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "red",
                 "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
               }
             ]
           },
@@ -253,7 +257,7 @@
             "type": "loki",
             "uid": "logs"
           },
-          "expr": "sum(count_over_time({container=\"finki-hub-discord-bot-bot-1\"} |~ `info: \\[(Chat|User|Message)\\] ` | regexp `info: \\[[A-Za-z]+\\] (?P<user>[^:]+): (?P<command>.+) \\[[^\\]]*\\]$` [$__range]))",
+          "expr": "sum(count_over_time({container=\"finki-hub-discord-bot-bot-1\"} |~ `info: \\[(Chat|User|Message)\\] ` | regexp `info: \\[[A-Za-z]+\\] (?P<user>[^:]+): (?P<command>[^\\[]+) \\[.*\\]$` [$__range]))",
           "queryType": "instant"
         }
       ]
@@ -304,7 +308,7 @@
             "type": "loki",
             "uid": "logs"
           },
-          "expr": "count(sum by (user) (count_over_time({container=\"finki-hub-discord-bot-bot-1\"} |~ `info: \\[(Chat|User|Message)\\] ` | regexp `info: \\[[A-Za-z]+\\] (?P<user>[^:]+): (?P<command>.+) \\[[^\\]]*\\]$` [$__range])))",
+          "expr": "count(sum by (user) (count_over_time({container=\"finki-hub-discord-bot-bot-1\"} |~ `info: \\[(Chat|User|Message)\\] ` | regexp `info: \\[[A-Za-z]+\\] (?P<user>[^:]+): (?P<command>[^\\[]+) \\[.*\\]$` [$__range])))",
           "queryType": "instant"
         }
       ]
@@ -379,7 +383,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Last run"
+              "options": "Last good run"
             },
             "properties": [
               {
@@ -415,7 +419,7 @@
         "cellHeight": "sm",
         "sortBy": [
           {
-            "displayName": "Last run",
+            "displayName": "Last good run",
             "desc": false
           }
         ]
@@ -433,8 +437,8 @@
             },
             "renameByName": {
               "scraper": "Scraper",
-              "Value #A": "Last run",
-              "Value #B": "Runs",
+              "Value #A": "Last good run",
+              "Value #B": "Good runs",
               "Value #C": "Errors",
               "Value #D": "Deliveries",
               "Value #E": "Duration"
@@ -442,7 +446,7 @@
           }
         }
       ],
-      "description": "The scraper that has been quiet the longest is first.",
+      "description": "The scraper whose last run without an error is the longest ago is first. Looks back 7 days.",
       "datasource": {
         "type": "loki",
         "uid": "logs"
@@ -454,7 +458,7 @@
             "type": "loki",
             "uid": "logs"
           },
-          "expr": "1000 * max by (scraper) (max_over_time({container=\"finki-hub-services-scraper-scraper-1\"} |= `] Finished: ` | regexp `\\[(?P<scraper>[^\\]]+)\\] Finished: (?P<result>[a-z]+), (?P<ms>[0-9]+) ms` | label_format ts=`{{ __timestamp__ | unixEpoch }}` | keep scraper, ts | unwrap ts [24h]))",
+          "expr": "1000 * max by (scraper) (max_over_time({container=\"finki-hub-services-scraper-scraper-1\"} |= `] Finished: ` | regexp `\\[(?P<scraper>[^\\]]+)\\] Finished: (?P<result>[a-z]+), (?P<ms>[0-9]+) ms` | label_format ts=`{{ __timestamp__ | unixEpoch }}` | keep scraper, ts | unwrap ts [7d]))",
           "queryType": "instant",
           "format": "table"
         },
@@ -547,7 +551,7 @@
             "type": "loki",
             "uid": "logs"
           },
-          "expr": "sum(count_over_time({container=\"finki-hub-discord-bot-bot-1\"} |~ `info: \\[(Chat|User|Message)\\] ` | regexp `info: \\[[A-Za-z]+\\] (?P<user>[^:]+): (?P<command>.+) \\[[^\\]]*\\]$` [1h]))",
+          "expr": "sum(count_over_time({container=\"finki-hub-discord-bot-bot-1\"} |~ `info: \\[(Chat|User|Message)\\] ` | regexp `info: \\[[A-Za-z]+\\] (?P<user>[^:]+): (?P<command>[^\\[]+) \\[.*\\]$` [1h]))",
           "legendFormat": "Commands",
           "queryType": "range",
           "step": "1h"
@@ -614,7 +618,7 @@
             "type": "loki",
             "uid": "logs"
           },
-          "expr": "topk(10, sum by (command) (count_over_time({container=\"finki-hub-discord-bot-bot-1\"} |~ `info: \\[(Chat|User|Message)\\] ` | regexp `info: \\[[A-Za-z]+\\] (?P<user>[^:]+): (?P<command>.+) \\[[^\\]]*\\]$` [$__range])))",
+          "expr": "topk(10, sum by (command) (count_over_time({container=\"finki-hub-discord-bot-bot-1\"} |~ `info: \\[(Chat|User|Message)\\] ` | regexp `info: \\[[A-Za-z]+\\] (?P<user>[^:]+): (?P<command>[^\\[]+) \\[.*\\]$` [$__range])))",
           "legendFormat": "{{command}}",
           "queryType": "instant"
         }

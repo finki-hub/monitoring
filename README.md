@@ -46,7 +46,7 @@ All ports listen on `127.0.0.1` only.
 - Email addresses in logs are replaced with `<email>`. Health checks are not stored.
 - VictoriaMetrics stops storing data when the disk has less than 5 GB free.
 - Removing or renaming a container on purpose triggers "Container is down" for up to an hour.
-- Turning off a scraper on purpose triggers "Scraper has stopped" for up to a day.
+- Turning off a scraper on purpose triggers "Scraper has stopped" for up to a week, unless you silence it.
 - If the whole server is down, no alert is sent.
 
 ## License
