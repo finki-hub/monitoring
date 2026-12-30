@@ -551,6 +551,64 @@
     {
       "id": 10,
       "type": "timeseries",
+      "title": "Cost per day",
+      "gridPos": {
+        "x": 0,
+        "y": 51,
+        "w": 24,
+        "h": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "lineWidth": 0,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "barAlignment": -1
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1d",
+      "timeFrom": "14d",
+      "description": "What the model costs, without answers that people pay for with their own key. Collected since 30 December 2026. Always shows the last 14 days.",
+      "datasource": {
+        "type": "loki",
+        "uid": "logs"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "logs"
+          },
+          "expr": "sum by (asked) (sum_over_time({container=\"finki-hub-chat-bot-api-1\"} |= `chat.timing` | regexp `chat[.]timing (?P<body>.*)$` | line_format `{{.body}}` | json cost=\"cost_usd\", test=\"test\", access=\"access\" | access!=\"byok\" | cost!=\"\" | label_format asked=`{{if eq .test \"true\"}}Test questions{{else}}People{{end}}` | keep asked, cost | unwrap cost [1d]))",
+          "legendFormat": "{{asked}}",
+          "queryType": "range",
+          "step": "1d"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
       "title": "Answer time",
       "gridPos": {
         "x": 0,
@@ -619,7 +677,7 @@
       ]
     },
     {
-      "id": 11,
+      "id": 12,
       "type": "timeseries",
       "title": "Questions per hour",
       "gridPos": {
@@ -674,7 +732,7 @@
       ]
     },
     {
-      "id": 12,
+      "id": 13,
       "type": "timeseries",
       "title": "Average time per step",
       "gridPos": {
@@ -755,7 +813,7 @@
       ]
     },
     {
-      "id": 13,
+      "id": 14,
       "type": "timeseries",
       "title": "Outcomes",
       "gridPos": {
@@ -887,7 +945,7 @@
       ]
     },
     {
-      "id": 14,
+      "id": 15,
       "type": "table",
       "title": "Models",
       "gridPos": {
@@ -1031,7 +1089,7 @@
       ]
     },
     {
-      "id": 15,
+      "id": 16,
       "type": "table",
       "title": "What the chat looks up",
       "gridPos": {
@@ -1153,7 +1211,7 @@
       ]
     },
     {
-      "id": 16,
+      "id": 17,
       "type": "logs",
       "title": "Slow and failed answers",
       "gridPos": {
@@ -1192,7 +1250,7 @@
       ]
     },
     {
-      "id": 17,
+      "id": 18,
       "type": "logs",
       "title": "Warnings and errors",
       "gridPos": {

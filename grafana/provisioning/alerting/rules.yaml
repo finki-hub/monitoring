@@ -452,6 +452,34 @@ groups:
               conditions:
                 - evaluator: { type: gt, params: [20] }
 
+      - uid: update-failed
+        title: "Service update failed"
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: warning
+        annotations:
+          summary: "Watchtower could not update a service. Its log is in Grafana."
+        data:
+          - refId: A
+            datasourceUid: logs
+            relativeTimeRange: { from: 1800, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                sum(count_over_time({container="watchtower"} |~ `level=(error|fatal)|session completed.* failed=[1-9]` [30m]))
+              queryType: instant
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
       - uid: chat-quota
         title: Chat quota is running out
         condition: B
