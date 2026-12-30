@@ -333,12 +333,68 @@
     },
     {
       "id": 6,
-      "type": "alertlist",
-      "title": "Alerts",
+      "type": "stat",
+      "title": "Sites down",
       "gridPos": {
         "x": 15,
         "y": 0,
-        "w": 9,
+        "w": 3,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "FINKI Hub websites that Uptime Kuma cannot reach.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "metrics"
+          },
+          "expr": "count(min by (site) (monitor_status{group=\"FINKI Hub\"}) == 0) or (0 * count(monitor_status{group=\"FINKI Hub\"}))",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "alertlist",
+      "title": "Alerts",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
         "h": 8
       },
       "fieldConfig": {
@@ -359,7 +415,7 @@
       }
     },
     {
-      "id": 7,
+      "id": 8,
       "type": "stat",
       "title": "Questions",
       "gridPos": {
@@ -409,7 +465,7 @@
       ]
     },
     {
-      "id": 8,
+      "id": 9,
       "type": "gauge",
       "title": "Chat quota",
       "gridPos": {
@@ -469,7 +525,7 @@
       ]
     },
     {
-      "id": 9,
+      "id": 10,
       "type": "stat",
       "title": "Chat errors",
       "gridPos": {
@@ -528,7 +584,7 @@
       ]
     },
     {
-      "id": 10,
+      "id": 11,
       "type": "stat",
       "title": "Log errors",
       "gridPos": {
@@ -587,7 +643,7 @@
       ]
     },
     {
-      "id": 11,
+      "id": 12,
       "type": "stat",
       "title": "Failed jobs",
       "gridPos": {
@@ -641,7 +697,69 @@
       ]
     },
     {
-      "id": 12,
+      "id": 13,
+      "type": "stat",
+      "title": "Certificates",
+      "gridPos": {
+        "x": 15,
+        "y": 4,
+        "w": 3,
+        "h": 4
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "d",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 7
+              },
+              {
+                "color": "green",
+                "value": 14
+              }
+            ]
+          },
+          "decimals": 0,
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      },
+      "description": "Days until the first certificate of a FINKI Hub website expires.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "metrics"
+          },
+          "expr": "min(monitor_cert_days_remaining{group=\"FINKI Hub\"})",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 14,
       "type": "table",
       "title": "Services",
       "gridPos": {
@@ -859,7 +977,7 @@
       ]
     },
     {
-      "id": 13,
+      "id": 15,
       "type": "timeseries",
       "title": "Errors in logs",
       "gridPos": {
@@ -913,7 +1031,7 @@
       ]
     },
     {
-      "id": 14,
+      "id": 16,
       "type": "logs",
       "title": "Latest errors",
       "gridPos": {
@@ -951,7 +1069,7 @@
       ]
     },
     {
-      "id": 15,
+      "id": 17,
       "type": "timeseries",
       "title": "Chat API responses",
       "gridPos": {
@@ -1066,7 +1184,7 @@
       ]
     },
     {
-      "id": 16,
+      "id": 18,
       "type": "timeseries",
       "title": "Server",
       "gridPos": {
@@ -1133,7 +1251,7 @@
       ]
     },
     {
-      "id": 17,
+      "id": 19,
       "type": "timeseries",
       "title": "Backup size",
       "gridPos": {
@@ -1201,6 +1319,55 @@
           "expr": "max by (backup) (last_over_time({unit=\"directus-backup.service\"} | regexp ` (?P<size>[0-9.]+[KMGT]) uploads` | size != \"\" | label_format backup=\"Directus uploads\" | keep backup, size | unwrap bytes(size) [30h]))",
           "legendFormat": "{{backup}}",
           "queryType": "range"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "timeseries",
+      "title": "Website response times",
+      "gridPos": {
+        "x": 12,
+        "y": 31,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "custom": {
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": 120000
+          },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "description": "The 8 slowest FINKI Hub websites, measured by Uptime Kuma from the server.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "metrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "metrics"
+          },
+          "expr": "topk_max(8, max by (site) (monitor_response_time{group=\"FINKI Hub\"} >= 0))",
+          "legendFormat": "{{site}}"
         }
       ]
     }

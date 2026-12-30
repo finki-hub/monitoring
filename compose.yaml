@@ -9,6 +9,8 @@ services:
       - --storage.path=/var/lib/alloy/data
       - --disable-reporting
       - /etc/alloy/config.alloy
+    environment:
+      UPTIME_KUMA_API_KEY: ${UPTIME_KUMA_API_KEY:-}
     healthcheck:
       interval: 30s
       start_period: 60s
