@@ -151,6 +151,25 @@ prometheus.relabel "websites" {
 	}
 }
 
+// The server with the GPU has no private connection to this one, so its API reports for it.
+prometheus.scrape "gpu_server" {
+	targets         = [{"__address__" = "gpu-api.finki-hub.com"}]
+	scheme          = "https"
+	forward_to      = [prometheus.relabel.gpu_server.receiver]
+	job_name        = "gpu_server"
+	scrape_interval = "60s"
+}
+
+prometheus.relabel "gpu_server" {
+	forward_to = [prometheus.remote_write.metrics.receiver]
+
+	rule {
+		source_labels = ["__name__"]
+		regex         = "up|gpu_server_.+"
+		action        = "keep"
+	}
+}
+
 prometheus.remote_write "metrics" {
 	endpoint {
 		url = "http://127.0.0.1:8428/api/v1/write"

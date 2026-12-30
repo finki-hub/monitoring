@@ -45,6 +45,7 @@ All ports listen on `127.0.0.1` only.
 - The containers that FINKI Hub Shell starts for its users (`lab-*`) are left out of the metrics and the logs.
 - Email addresses in logs are replaced with `<email>`. Health checks are not stored.
 - Only containers from a Compose project are logged, so the output of a container started by hand is not stored.
+- The server with the GPU is measured through `/metrics` of the GPU API, once a minute.
 - The imports on the Jobs dashboard come from the log of `directus-watch` (`deploy/alerts.py` in finki-hub/data), which also reports late ones in Discord.
 - The Traffic dashboard needs the request log of Caddy, which leaves out addresses, headers and query strings.
 - VictoriaMetrics stops storing data when the disk has less than 5 GB free.
