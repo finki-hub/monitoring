@@ -336,7 +336,7 @@
       },
       "interval": "1d",
       "timeFrom": "14d",
-      "description": "How often Watchtower replaced a service with a newer version. Always shows the last 14 days.",
+      "description": "How often Watchtower replaced a service with a newer version. Always shows the last 14 days. A day appears once it is over.",
       "datasource": {
         "type": "loki",
         "uid": "logs"
