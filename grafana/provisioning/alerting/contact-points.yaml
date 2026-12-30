@@ -12,7 +12,8 @@ contactPoints:
             {{ if eq .Status "resolved" }}✅ Resolved{{ else }}🔴 Firing{{ end }}: {{ .CommonLabels.alertname }}
           message: |
             {{ range .Alerts }}{{ .Annotations.summary }}
-            {{ end }}
+            {{ end }}{{ if eq .Status "firing" }}{{ with .CommonAnnotations.check }}{{ . }}
+            {{ end }}{{ end }}{{ if .CommonAnnotations.dashboard }}[Open in Grafana]({{ .ExternalURL }}{{ .CommonAnnotations.dashboard }}){{ end }}
 
 policies:
   - orgId: 1

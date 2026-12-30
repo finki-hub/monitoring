@@ -16,6 +16,8 @@ groups:
           severity: critical
         annotations:
           summary: "{{ humanize $values.A.Value }}% of the disk is free."
+          check: "Old Docker images and logs usually take the most space. `docker system df` shows how much."
+          dashboard: "d/overview/overview"
         data:
           - refId: A
             datasourceUid: metrics
@@ -35,6 +37,37 @@ groups:
               conditions:
                 - evaluator: { type: lt, params: [15] }
 
+      - uid: disk-filling
+        title: "Disk is filling up"
+        condition: B
+        for: 1h
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: warning
+        annotations:
+          summary: "At the rate of the last 3 days, the disk will be full in {{ printf \"%.0f\" $values.A.Value }} days."
+          check: "See what grew: Docker images, logs or a database. `docker system df` shows part of it."
+          dashboard: "d/containers/containers"
+        data:
+          - refId: A
+            datasourceUid: metrics
+            relativeTimeRange: { from: 600, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                node_filesystem_avail_bytes{mountpoint="/", fstype!="rootfs"} / (-deriv(node_filesystem_avail_bytes{mountpoint="/", fstype!="rootfs"}[3d]) > 0) / 86400
+              instant: true
+              range: false
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [7] }
+
       - uid: memory
         title: "Memory almost full"
         condition: B
@@ -45,6 +78,8 @@ groups:
           severity: critical
         annotations:
           summary: "{{ humanize $values.A.Value }}% of the memory is available."
+          check: "See which container grew in the Memory chart."
+          dashboard: "d/containers/containers"
         data:
           - refId: A
             datasourceUid: metrics
@@ -74,6 +109,8 @@ groups:
           severity: warning
         annotations:
           summary: "The load is {{ humanize $values.A.Value }} per CPU core."
+          check: "See which container is busy in the CPU chart."
+          dashboard: "d/containers/containers"
         data:
           - refId: A
             datasourceUid: metrics
@@ -103,6 +140,8 @@ groups:
           severity: critical
         annotations:
           summary: "{{ $labels.name }} failed. Its log is in Grafana."
+          check: "See the last lines of the job under Output of the jobs."
+          dashboard: "d/jobs/jobs"
         data:
           - refId: A
             datasourceUid: metrics
@@ -132,6 +171,8 @@ groups:
           severity: critical
         annotations:
           summary: "{{ $labels.name }} last ran {{ humanize $values.A.Value }} hours ago."
+          check: "See whether the timer ran and what the job wrote."
+          dashboard: "d/jobs/jobs"
         data:
           - refId: A
             datasourceUid: metrics
@@ -161,6 +202,8 @@ groups:
           severity: critical
         annotations:
           summary: "Alloy or VictoriaMetrics is not working, so other alerts may not arrive."
+          check: "Run `docker compose ps` in the monitoring folder on the server."
+          dashboard: "d/overview/overview"
         data:
           - refId: A
             datasourceUid: metrics
@@ -194,6 +237,8 @@ groups:
           severity: critical
         annotations:
           summary: "{{ $labels.name }} is not running."
+          check: "If it was not stopped on purpose, look at the end of its log."
+          dashboard: "d/containers/containers"
         data:
           - refId: A
             datasourceUid: metrics
@@ -223,6 +268,8 @@ groups:
           severity: critical
         annotations:
           summary: "The health check of {{ $labels.name }} fails."
+          check: "Look for errors in the log of the container."
+          dashboard: "d/logs/logs?var-level=error"
         data:
           - refId: A
             datasourceUid: metrics
@@ -252,6 +299,8 @@ groups:
           severity: critical
         annotations:
           summary: "{{ $labels.name }} restarted {{ $values.A.Value }} times in 30 minutes."
+          check: "Look for the error right before each start."
+          dashboard: "d/logs/logs?var-level=error"
         data:
           - refId: A
             datasourceUid: metrics
@@ -281,6 +330,8 @@ groups:
           severity: critical
         annotations:
           summary: "{{ $labels.name }} was stopped for using too much memory."
+          check: "See how its memory grew in the Memory chart."
+          dashboard: "d/containers/containers"
         data:
           - refId: A
             datasourceUid: metrics
@@ -314,6 +365,8 @@ groups:
           severity: critical
         annotations:
           summary: "{{ humanize $values.A.Value }}% of the disk is used."
+          check: "Old models and Docker images usually take the most space."
+          dashboard: "d/gpu/gpu"
         data:
           - refId: A
             datasourceUid: metrics
@@ -343,6 +396,8 @@ groups:
           severity: warning
         annotations:
           summary: "{{ humanize $values.A.Value }}% of the GPU memory is used. When it is full, the search of the chat can fail."
+          check: "See when the memory grew, and what else runs on that GPU."
+          dashboard: "d/gpu/gpu"
         data:
           - refId: A
             datasourceUid: metrics
@@ -372,6 +427,8 @@ groups:
           severity: critical
         annotations:
           summary: "The GPU is at {{ humanize $values.A.Value }} °C."
+          check: "See whether the GPU is busy. If it is not, check the cooling."
+          dashboard: "d/gpu/gpu"
         data:
           - refId: A
             datasourceUid: metrics
@@ -406,6 +463,8 @@ groups:
           severity: critical
         annotations:
           summary: "{{ $values.A.Value }} requests failed in 10 minutes."
+          check: "See Warnings and errors at the bottom."
+          dashboard: "d/chat/chat"
         data:
           - refId: A
             datasourceUid: logs
@@ -434,6 +493,8 @@ groups:
           severity: warning
         annotations:
           summary: "{{ $labels.container }} logged {{ $values.A.Value }} errors in 15 minutes."
+          check: "Choose the container at the top of the page."
+          dashboard: "d/logs/logs?var-level=error"
         data:
           - refId: A
             datasourceUid: logs
@@ -462,6 +523,8 @@ groups:
           severity: warning
         annotations:
           summary: "Watchtower could not update a service. Its log is in Grafana."
+          check: "The old version usually keeps running. The reason is in the log of watchtower."
+          dashboard: "d/containers/containers"
         data:
           - refId: A
             datasourceUid: logs
@@ -490,6 +553,8 @@ groups:
           severity: warning
         annotations:
           summary: "{{ $values.A.Value }}% of the free daily quota is used. It starts again at midnight UTC."
+          check: "See whether people or test questions use it."
+          dashboard: "d/usage/usage"
         data:
           - refId: A
             datasourceUid: logs
@@ -518,6 +583,8 @@ groups:
           severity: warning
         annotations:
           summary: "The scraper {{ $labels.scraper }} failed {{ $values.A.Value }} times in an hour."
+          check: "The website may have changed, or it may be down."
+          dashboard: "d/bots/bots"
         data:
           - refId: A
             datasourceUid: logs
@@ -546,6 +613,8 @@ groups:
           severity: critical
         annotations:
           summary: "The scraper logged an error that it does not handle."
+          check: "See Scraper errors for the message."
+          dashboard: "d/bots/bots"
         data:
           - refId: A
             datasourceUid: logs
@@ -574,6 +643,8 @@ groups:
           severity: warning
         annotations:
           summary: "The Discord bot logged {{ $values.A.Value }} errors in 15 minutes."
+          check: "See Bot warnings and errors for the message."
+          dashboard: "d/bots/bots"
         data:
           - refId: A
             datasourceUid: logs
@@ -602,6 +673,8 @@ groups:
           severity: warning
         annotations:
           summary: "The backup of the {{ $labels.backup }} is {{ humanize $values.A.Value }}% of its size the day before."
+          check: "Compare the sizes in the Backup size chart. Do not delete older backups until it is clear why."
+          dashboard: "d/overview/overview"
         data:
           - refId: A
             datasourceUid: logs
@@ -632,6 +705,8 @@ groups:
           severity: critical
         annotations:
           summary: "{{ $values.A.Value }} chat answers failed or were empty in 15 minutes."
+          check: "See Slow and failed answers for the model that failed."
+          dashboard: "d/chat/chat"
         data:
           - refId: A
             datasourceUid: logs
@@ -660,6 +735,8 @@ groups:
           severity: warning
         annotations:
           summary: "The scraper {{ $labels.scraper }} has not run for more than 3 hours."
+          check: "See when it last ran, and whether the scraper container is running."
+          dashboard: "d/bots/bots"
         data:
           - refId: A
             datasourceUid: logs
