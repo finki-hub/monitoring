@@ -519,7 +519,7 @@ groups:
             model:
               refId: A
               expr: >-
-                sum(count_over_time({container="finki-hub-chat-bot-api-1"} |= `chat.timing` |~ `"outcome": "(provider_error|empty_answer)"` [15m]))
+                sum(count_over_time({container="finki-hub-chat-bot-api-1"} |= `chat.timing` != `"test": true` |~ `"outcome": "(provider_error|empty_answer)"` [15m]))
               queryType: instant
           - refId: B
             datasourceUid: __expr__

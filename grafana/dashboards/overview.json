@@ -434,7 +434,8 @@
                 "value": null
               }
             ]
-          }
+          },
+          "noValue": "0"
         },
         "overrides": []
       },
@@ -447,7 +448,7 @@
           ]
         }
       },
-      "description": "Chat questions in the last 24 hours, test questions included.",
+      "description": "Chat questions in the last 24 hours, without test questions.",
       "datasource": {
         "type": "loki",
         "uid": "logs"
@@ -459,7 +460,7 @@
             "type": "loki",
             "uid": "logs"
           },
-          "expr": "sum(count_over_time({container=\"finki-hub-chat-bot-api-1\"} |= `Received chat request` [24h]))",
+          "expr": "sum(count_over_time({container=\"finki-hub-chat-bot-api-1\"} |= `Received chat request` |= `\"test\": false` [24h]))",
           "queryType": "instant"
         }
       ]
