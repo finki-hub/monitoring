@@ -501,3 +501,31 @@ groups:
               expression: A
               conditions:
                 - evaluator: { type: lt, params: [80] }
+
+      - uid: chat-answers-failing
+        title: Chat answers are failing
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $values.A.Value }} chat answers failed or were empty in 15 minutes."
+        data:
+          - refId: A
+            datasourceUid: logs
+            relativeTimeRange: { from: 900, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                sum(count_over_time({container="finki-hub-chat-bot-api-1"} |= `chat.timing` |~ `"outcome": "(provider_error|empty_answer)"` [15m]))
+              queryType: instant
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [2] }
