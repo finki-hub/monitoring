@@ -53,7 +53,7 @@ All ports listen on `127.0.0.1` only.
 - Email addresses in logs are replaced with `<email>`. Health checks are not stored.
 - Only containers from a Compose project are logged, so the output of a container started by hand is not stored.
 - The server with the GPU is measured through `/metrics` of the GPU API, once a minute.
-- The imports on the Jobs dashboard come from the log of `directus-watch` (`deploy/alerts.py` in finki-hub/data), which also reports late ones in Discord.
+- The imports on the Jobs dashboard come from the log of `directus-watch` (`deploy/alerts.py` in finki-hub/data). So do the alerts for late imports, old data behind the thesis and timetables APIs, `courses.json` and failed data operations. The script itself posts to Discord only what someone has to fix by hand, such as names that match nothing.
 - The Chat usage dashboard reads the database of the chat with a role that cannot see names, email addresses or messages. After restoring that database on a new server, run `postgres/chat-role.sql` again.
 - The Traffic dashboard needs the request log of Caddy, which leaves out addresses, headers and query strings.
 - Grafana stores in Loki when an alert fired and ended. The Alert history on the Overview dashboard shows it. Uptime Kuma's alerts are not in it.

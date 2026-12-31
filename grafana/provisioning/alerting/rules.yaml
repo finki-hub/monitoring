@@ -695,6 +695,126 @@ groups:
               conditions:
                 - evaluator: { type: lt, params: [80] }
 
+      - uid: import-late
+        title: Import is late
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: warning
+        annotations:
+          summary: "The {{ $labels.name }} import has not succeeded for over a day."
+          check: "Run its flow under Data in Directus Studio to see why."
+          dashboard: "d/jobs/jobs"
+        data:
+          - refId: A
+            datasourceUid: logs
+            relativeTimeRange: { from: 3600, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                max by (name) (last_over_time({unit="directus-watch.service"} |= `data.import ` | regexp `data[.]import (?P<body>.*)$` | line_format `{{.body}}` | json name="name", stale="stale" | keep name, stale | unwrap stale [1h]))
+              queryType: instant
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+      - uid: source-old
+        title: Data has not been refreshed
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: warning
+        annotations:
+          summary: "The {{ $labels.name }} API still serves data read over a day ago."
+          check: "EduPage (timetables) or the FINKI site behind it (theses) is down or changed."
+          dashboard: "d/jobs/jobs"
+        data:
+          - refId: A
+            datasourceUid: logs
+            relativeTimeRange: { from: 3600, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                max by (name) (last_over_time({unit="directus-watch.service"} |= `data.source ` | regexp `data[.]source (?P<body>.*)$` | line_format `{{.body}}` | json name="name", stale="stale" | keep name, stale | unwrap stale [1h]))
+              queryType: instant
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+      - uid: public-file-down
+        title: Public file does not answer
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.name }} on data.finki-hub.com does not answer."
+          check: "See whether Directus and Caddy are running and healthy."
+          dashboard: "d/overview/overview"
+        data:
+          - refId: A
+            datasourceUid: logs
+            relativeTimeRange: { from: 900, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                max by (name) (last_over_time({unit="directus-watch.service"} |= `data.file ` | regexp `data[.]file (?P<body>.*)$` | line_format `{{.body}}` | json name="name", ok="ok" | keep name, ok | unwrap ok [15m]))
+              queryType: instant
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }
+
+      - uid: data-operation-failed
+        title: Data operation failed
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: KeepLast
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.what }} failed in Directus{{ if $labels.code }} ({{ $labels.code }}){{ end }}."
+          check: "The message is on the Data operations dashboard in Directus Studio."
+          dashboard: "d/jobs/jobs"
+        data:
+          - refId: A
+            datasourceUid: logs
+            relativeTimeRange: { from: 900, to: 0 }
+            model:
+              refId: A
+              expr: >-
+                sum by (what, code) (count_over_time({unit="directus-watch.service"} |= `data.failed ` | regexp `data[.]failed (?P<body>.*)$` | line_format `{{.body}}` | json what="what", code="code" [15m]))
+              queryType: instant
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
       - uid: chat-answers-failing
         title: Chat answers are failing
         condition: B
